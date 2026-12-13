@@ -1175,7 +1175,7 @@
 
     <div class="nav-menu">
       <a href="#about" class="nav-item"><span class="nav-num">01</span><span class="lang-en">About</span><span class="lang-jp">私について</span></a>
-      <a href="#music" class="nav-item"><span class="nav-num">02</span><span class="lang-en">Music & Novels (9)</span><span class="lang-jp">音楽と原作小説 (9曲)</span></a>
+      <a href="#music" class="nav-item"><span class="nav-num">02</span><span class="lang-en">Music & Novels (12)</span><span class="lang-jp">音楽と原作小説 (12本)</span></a>
       <a href="#series" class="nav-item"><span class="nav-num">03</span><span class="lang-en">Series Archive (43)</span><span class="lang-jp">長編シリーズ (43章)</span></a>
       <a href="#gallery" class="nav-item"><span class="nav-num">04</span><span class="lang-en">Gallery (390)</span><span class="lang-jp">厳選ギャラリー</span></a>
       <a href="#links" class="nav-item"><span class="nav-num">05</span><span class="lang-en">Official Links</span><span class="lang-jp">公式リンク</span></a>
@@ -1708,7 +1708,7 @@
     <div class="footer-links-col">
       <div class="footer-links-heading">NAVIGATION</div>
       <a href="#about" class="footer-link"><span class="lang-en">01 // About Me & EQ-Eye</span><span class="lang-jp">01 // 私について・共感覚の世界</span></a>
-      <a href="#music" class="footer-link"><span class="lang-en">02 // Music & Light Novels</span><span class="lang-jp">02 // 音楽と原作小説 (全9曲)</span></a>
+      <a href="#music" class="footer-link"><span class="lang-en">02 // Music & Light Novels</span><span class="lang-jp">02 // 音楽と原作小説 (全12本)</span></a>
       <a href="#series" class="footer-link"><span class="lang-en">03 // 43 Series Archive</span><span class="lang-jp">03 // 長編シリーズアーカイブ (43章)</span></a>
       <a href="#gallery" class="footer-link"><span class="lang-en">04 // Curated Masterpiece Gallery</span><span class="lang-jp">04 // 厳選名作ギャラリー</span></a>
     </div>
@@ -2179,37 +2179,6 @@ function renderGallery(reShuffle = false) {
       </div>
     </div>
   `).join('');
-
-  const pBar = document.getElementById('seriesPaginationBar');
-  if (pBar) {
-    const startIdx = showAllSeries ? 1 : (currentSeriesPage - 1) * SERIES_PER_PAGE + 1;
-    const endIdx = showAllSeries ? totalCount : Math.min(totalCount, currentSeriesPage * SERIES_PER_PAGE);
-    let pageBtns = '';
-    if (!showAllSeries && totalPages > 1) {
-      pageBtns += `<button class="page-btn" onclick="goSeriesPage(${currentSeriesPage - 1})" ${currentSeriesPage === 1 ? 'disabled' : ''}>←</button>`;
-      for (let p = 1; p <= totalPages; p++) {
-        pageBtns += `<button class="page-btn ${p === currentSeriesPage ? 'active' : ''}" onclick="goSeriesPage(${p})">${p}</button>`;
-      }
-      pageBtns += `<button class="page-btn" onclick="goSeriesPage(${currentSeriesPage + 1})" ${currentSeriesPage === totalPages ? 'disabled' : ''}>→</button>`;
-    }
-    pBar.innerHTML = `
-      <div style="font-family:var(--font-mono); font-size:11.5px; color:var(--text-dim);">
-        <span class="lang-en">SHOWING ${startIdx}–${endIdx} OF ${totalCount} CHAPTERS</span>
-        <span class="lang-jp">${totalCount}章中 ${startIdx}〜${endIdx}章を表示中</span>
-      </div>
-      <div class="series-page-controls">
-        ${pageBtns}
-      </div>
-      <button class="series-expand-btn" onclick="toggleSeriesExpand()">
-        <span class="lang-en">${showAllSeries ? '📚 Compact View (6 / page)' : '📖 Expand All (' + totalCount + ' Chapters)'}</span>
-        <span class="lang-jp">${showAllSeries ? '📚 コンパクト表示に戻す (6章ずつ)' : '📖 すべて表示する (全' + totalCount + '章)'}</span>
-      </button>
-    `;
-  }
-  if (scrollToTop) {
-    const sec = document.getElementById('series');
-    if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  }
 }
 
 function filterGallery(cat, mode, btn) {
