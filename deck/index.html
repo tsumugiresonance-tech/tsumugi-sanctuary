@@ -1009,7 +1009,7 @@
       const res = await fetch(`./vault/${tr.audioEnc}?v=${encodeURIComponent(manifest.version || '')}`);
       if (!res.ok) throw new Error('音源の読み込みに失敗したわ');
       const plain = await decryptBuffer(aesKey, await res.arrayBuffer());
-      const blob = new Blob([plain], { type: 'audio/mpeg' });
+      const blob = new Blob([plain], { type: tr.mime || 'audio/mpeg' });
       await dbPut(cacheKey, { blob });
       cachedAudioIds.add(k);
       updateOfflineBanner();
