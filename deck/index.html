@@ -596,6 +596,7 @@
         </div>
       </div>
       <div class="top-btns">
+        <button class="chip-btn" id="btnSync" title="最新プレイリストを確認">🔄 最新同期</button>
         <button class="chip-btn" id="btnGuide">📱 ホーム追加</button>
         <button class="chip-btn" id="btnLock">🔒 ロック</button>
       </div>
@@ -777,6 +778,7 @@
     const offlineStatus = document.getElementById('offlineStatus');
     const btnCacheAll = document.getElementById('btnCacheAll');
     const btnClearCache = document.getElementById('btnClearCache');
+    const btnSync = document.getElementById('btnSync');
     const progWrap = document.getElementById('progWrap');
     const progFill = document.getElementById('progFill');
     const progText = document.getElementById('progText');
@@ -839,10 +841,24 @@
     window.addEventListener('online', updateNetBadge);
     window.addEventListener('offline', updateNetBadge);
 
-    async function loadVaultMeta() {
-      if (vaultMeta) return vaultMeta;
+    function trackKey(tr) {
+      return tr.id || tr.num;
+    }
+
+    async function dbDelete(id) {
+      const db = await getDB();
+      return new Promise((res, rej) => {
+        const tx = db.transaction(STORE, 'readwrite');
+        tx.objectStore(STORE).delete(id);
+        tx.oncomplete = () => res();
+        tx.onerror = () => rej(tx.error);
+      });
+    }
+
+    async function loadVaultMeta(forceRefresh = false) {
+      if (vaultMeta && !forceRefresh) return vaultMeta;
       try {
-        const r = await fetch('./vault/meta.json', { cache: 'no-cache' });
+        const r = await fetch(`./vault/meta.json?t=${Date.now()}`, { cache: 'no-store' });
         if (r.ok) {
           vaultMeta = await r.json();
           await dbPut('__meta__', { json: vaultMeta });
@@ -862,12 +878,12 @@
       unlockBtn.disabled = true;
       unlockBtn.textContent = '🔓 復号中...';
       try {
-        const meta = await loadVaultMeta();
+        const meta = await loadVaultMeta(true);
         const key = await deriveAesKey(passcode, meta.salt, meta.iterations);
 
         let manifestJson = null;
         try {
-          const res = await fetch(`./vault/manifest.enc?v=${encodeURIComponent(meta.version || '')}`);
+          const res = await fetch(`./vault/manifest.enc?v=${encodeURIComponent(meta.version || '')}`, { cache: 'no-store' });
           if (res.ok) {
             const plain = await decryptBuffer(key, await res.arrayBuffer());
             manifestJson = JSON.parse(new TextDecoder().decode(plain));
@@ -877,7 +893,6 @@
           // If offline, try cached manifest after verifying passcode against cached verifier
           const cachedM = await dbGet('__manifest__');
           if (!navigator.onLine && cachedM && cachedM.json) {
-            // Verify passcode via test token stored in meta
             const checkBuf = b64ToBytes(meta.verifier);
             const checkPlain = await decryptBuffer(key, checkBuf.buffer);
             if (new TextDecoder().decode(checkPlain) === 'TSUMUGI_OK') {
@@ -892,6 +907,7 @@
 
         aesKey = key;
         manifest = manifestJson;
+        window.__deckPasscode = passcode;
         if (rememberChk.checked) {
           localStorage.setItem(LS_PASS, passcode);
         } else {
@@ -914,24 +930,68 @@
       }
     }
 
+    async function syncLatestPlaylist() {
+      if (!navigator.onLine) {
+        showToast('最新同期はWi-Fi/オンライン接続中に行ってね！');
+        return;
+      }
+      const pass = window.__deckPasscode || localStorage.getItem(LS_PASS);
+      if (!pass) {
+        showToast('もう一度ロック解除してね！');
+        return;
+      }
+      btnSync.disabled = true;
+      btnSync.textContent = '🔄 確認中...';
+      try {
+        const prevVersion = manifest ? manifest.version : '';
+        const meta = await loadVaultMeta(true);
+        const key = await deriveAesKey(pass, meta.salt, meta.iterations);
+        const res = await fetch(`./vault/manifest.enc?v=${encodeURIComponent(meta.version || '')}&t=${Date.now()}`, { cache: 'no-store' });
+        if (!res.ok) throw new Error('サーバーからの取得に失敗したわ');
+        const plain = await decryptBuffer(key, await res.arrayBuffer());
+        const nextManifest = JSON.parse(new TextDecoder().decode(plain));
+        await dbPut('__manifest__', { json: nextManifest, version: meta.version });
+
+        aesKey = key;
+        manifest = nextManifest;
+        coverUrlCache.clear();
+        await enterPlayer();
+
+        const unsaved = manifest.tracks.filter(t => !cachedAudioIds.has(trackKey(t))).length;
+        if (nextManifest.version !== prevVersion || unsaved > 0) {
+          showToast(unsaved > 0
+            ? `✨ 最新同期完了！全${manifest.tracks.length}曲（新曲/未保存 ${unsaved}曲）`
+            : `✨ 最新リスト（全${manifest.tracks.length}曲）に更新したわよ！`);
+        } else {
+          showToast(`✅ すでに最新状態よ！（全${manifest.tracks.length}曲）`);
+        }
+      } catch (e) {
+        showToast(`同期できなかったわ: ${e.message}`);
+      } finally {
+        btnSync.disabled = false;
+        btnSync.textContent = '🔄 最新同期';
+      }
+    }
+
     async function getCoverUrl(tr) {
-      if (coverUrlCache.has(tr.num)) return coverUrlCache.get(tr.num);
-      const cacheKey = `cover_${tr.num}`;
+      const k = trackKey(tr);
+      if (coverUrlCache.has(k)) return coverUrlCache.get(k);
+      const cacheKey = `cover_${k}`;
       const rec = await dbGet(cacheKey);
       if (rec && rec.blob) {
         const u = URL.createObjectURL(rec.blob);
-        coverUrlCache.set(tr.num, u);
+        coverUrlCache.set(k, u);
         return u;
       }
       if (!navigator.onLine) return './icon-512.png';
       try {
-        const res = await fetch(`./vault/${tr.coverEnc}`);
+        const res = await fetch(`./vault/${tr.coverEnc}?v=${encodeURIComponent(manifest.version || '')}`);
         if (!res.ok) return './icon-512.png';
         const plain = await decryptBuffer(aesKey, await res.arrayBuffer());
         const blob = new Blob([plain], { type: 'image/jpeg' });
         await dbPut(cacheKey, { blob });
         const u = URL.createObjectURL(blob);
-        coverUrlCache.set(tr.num, u);
+        coverUrlCache.set(k, u);
         return u;
       } catch {
         return './icon-512.png';
@@ -939,26 +999,27 @@
     }
 
     async function getAudioBlob(tr) {
-      const cacheKey = `audio_${tr.num}`;
+      const k = trackKey(tr);
+      const cacheKey = `audio_${k}`;
       const rec = await dbGet(cacheKey);
       if (rec && rec.blob) return rec.blob;
       if (!navigator.onLine) {
         throw new Error('この曲はまだオフライン保存されていないわ（Wi-Fiで保存してね）');
       }
-      const res = await fetch(`./vault/${tr.audioEnc}`);
+      const res = await fetch(`./vault/${tr.audioEnc}?v=${encodeURIComponent(manifest.version || '')}`);
       if (!res.ok) throw new Error('音源の読み込みに失敗したわ');
       const plain = await decryptBuffer(aesKey, await res.arrayBuffer());
       const blob = new Blob([plain], { type: 'audio/mpeg' });
       await dbPut(cacheKey, { blob });
-      cachedAudioIds.add(tr.num);
+      cachedAudioIds.add(k);
       updateOfflineBanner();
       return blob;
     }
 
     function updateOfflineBanner() {
       const total = manifest.tracks.length;
-      const saved = manifest.tracks.filter(t => cachedAudioIds.has(t.num)).length;
-      const mb = manifest.totalMB || '95';
+      const saved = manifest.tracks.filter(t => cachedAudioIds.has(trackKey(t))).length;
+      const mb = manifest.totalMB || '120';
       if (saved === total) {
         offlineStatus.innerHTML = `<span class="offline-ok">✅ 全${total}曲 オフライン保存済み！</span>（外出先・圏外でもギガ消費 0GB）`;
         btnCacheAll.textContent = '✅ 全曲保存済み';
@@ -986,10 +1047,11 @@
       let done = 0;
       try {
         for (const tr of manifest.tracks) {
+          const k = trackKey(tr);
           progText.textContent = `保存＆復号中 (${done + 1}/${total}): ${tr.title}`;
           progFill.style.width = `${Math.round((done / total) * 100)}%`;
           await getCoverUrl(tr);
-          if (!cachedAudioIds.has(tr.num)) {
+          if (!cachedAudioIds.has(k)) {
             await getAudioBlob(tr);
           }
           done++;
@@ -1012,18 +1074,30 @@
 
     async function enterPlayer() {
       updateNetBadge();
+      const validIds = new Set(manifest.tracks.map(t => trackKey(t)));
       const keys = await dbGetAllKeys();
-      cachedAudioIds = new Set(keys.filter(k => String(k).startsWith('audio_')).map(k => String(k).slice(6)));
+      // Clean up legacy numeric keys or removed tracks to keep phone storage tidy
+      for (const rawKey of keys) {
+        const s = String(rawKey);
+        if (s.startsWith('audio_') && !validIds.has(s.slice(6))) {
+          await dbDelete(rawKey).catch(() => {});
+        } else if (s.startsWith('cover_') && !validIds.has(s.slice(6))) {
+          await dbDelete(rawKey).catch(() => {});
+        }
+      }
+      const freshKeys = await dbGetAllKeys();
+      cachedAudioIds = new Set(freshKeys.filter(k => String(k).startsWith('audio_')).map(k => String(k).slice(6)));
       plistTitle.textContent = `紡 プレイリスト (${manifest.tracks.length}曲)`;
       updateOfflineBanner();
       renderList();
 
       // Load covers lazily in background
       for (const tr of manifest.tracks) {
+        const k = trackKey(tr);
         getCoverUrl(tr).then((url) => {
-          const img = document.querySelector(`[data-cov="${tr.num}"]`);
+          const img = document.querySelector(`[data-cov="${k}"]`);
           if (img) img.src = url;
-          if (currentIdx >= 0 && manifest.tracks[currentIdx].num === tr.num) {
+          if (currentIdx >= 0 && manifest.tracks[currentIdx] && trackKey(manifest.tracks[currentIdx]) === k) {
             stageCover.src = url;
             ambientImg.style.backgroundImage = `url('${url}')`;
           }
@@ -1045,13 +1119,14 @@
       rowsEl.innerHTML = '';
       manifest.tracks.forEach((tr, idx) => {
         if (q && !tr.title.toLowerCase().includes(q) && !(tr.chapter || '').toLowerCase().includes(q)) return;
-        const isOff = cachedAudioIds.has(tr.num);
+        const k = trackKey(tr);
+        const isOff = cachedAudioIds.has(k);
         const row = document.createElement('div');
         row.className = 'row' + (idx === currentIdx ? ' active' : '');
-        const covSrc = coverUrlCache.get(tr.num) || './icon-192.png';
+        const covSrc = coverUrlCache.get(k) || './icon-192.png';
         row.innerHTML = `
           <div class="r-num">${idx === currentIdx && isPlaying ? '▶' : tr.num}</div>
-          <img class="r-thumb" data-cov="${tr.num}" src="${covSrc}" alt="" />
+          <img class="r-thumb" data-cov="${k}" src="${covSrc}" alt="" />
           <div class="r-info">
             <div class="r-title">${tr.title}</div>
             <div class="r-meta">
@@ -1086,7 +1161,7 @@
       currentIdx = idx;
       stageTitle.textContent = tr.title;
       stageSub.textContent = `Track ${tr.num} · ${tr.chapter}`;
-      stageBadge.textContent = cachedAudioIds.has(tr.num) ? `${tr.chapter} // OFFLINE` : 'LOADING...';
+      stageBadge.textContent = cachedAudioIds.has(trackKey(tr)) ? `${tr.chapter} // OFFLINE` : 'LOADING...';
       renderList();
 
       const cov = await getCoverUrl(tr);
@@ -1125,7 +1200,7 @@
       // When offline, skip tracks not yet cached
       const pool = navigator.onLine
         ? manifest.tracks.map((_, i) => i)
-        : manifest.tracks.map((t, i) => (cachedAudioIds.has(t.num) ? i : -1)).filter(i => i !== -1);
+        : manifest.tracks.map((t, i) => (cachedAudioIds.has(trackKey(t)) ? i : -1)).filter(i => i !== -1);
       if (!pool.length) {
         showToast('オフライン再生できる曲がないわ。Wi-Fiで保存してね！');
         return;
@@ -1228,6 +1303,7 @@
     });
     searchInput.addEventListener('input', renderList);
     btnCacheAll.addEventListener('click', cacheAllTracks);
+    btnSync.addEventListener('click', syncLatestPlaylist);
     btnClearCache.addEventListener('click', async () => {
       if (!confirm('端末に保存したオフライン音源キャッシュを削除する？（またWi-Fiで再保存できるわよ）')) return;
       await dbClear();
