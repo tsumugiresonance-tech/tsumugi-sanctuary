@@ -1,16 +1,34 @@
-const CACHE_NAME = 'tsumugi-deck-shell-v2';
+const CACHE_NAME = 'tsumugi-deck-shell-v3';
 const SHELL_ASSETS = [
   './',
-  './index.html',
   './manifest.webmanifest',
   './icon-192.png',
   './icon-512.png',
   './vault/meta.json'
 ];
 
+// Clone into a clean non-redirected Response (prevents Safari/Chrome PWA navigation failure)
+async function cleanResponse(res) {
+  if (!res.redirected) return res;
+  const body = await res.arrayBuffer();
+  return new Response(body, {
+    status: res.status,
+    statusText: res.statusText,
+    headers: res.headers,
+  });
+}
+
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(SHELL_ASSETS)).then(() => self.skipWaiting())
+    caches.open(CACHE_NAME)
+      .then((cache) => Promise.all(
+        SHELL_ASSETS.map((url) =>
+          fetch(url, { cache: 'no-cache' })
+            .then((res) => (res.ok ? cleanResponse(res).then((c) => cache.put(url, c)) : null))
+            .catch(() => null)
+        )
+      ))
+      .then(() => self.skipWaiting())
   );
 });
 
@@ -26,31 +44,47 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
   if (event.request.method !== 'GET') return;
 
-  // Encrypted vault files are managed directly in IndexedDB after decryption; bypass shell cache
+  // Encrypted vault files are managed directly in IndexedDB after decryption
   if (url.pathname.includes('/vault/') && url.pathname.endsWith('.enc')) {
     return;
   }
 
-  // Network-first for meta.json so new track updates are picked up when online, fallback to cache offline
+  // Handle top-level page navigations safely (never return a redirected response!)
+  if (event.request.mode === 'navigate') {
+    event.respondWith(
+      fetch('./', { cache: 'no-cache' })
+        .then(async (res) => {
+          const clean = await cleanResponse(res);
+          const copy = clean.clone();
+          caches.open(CACHE_NAME).then((c) => c.put('./', copy));
+          return clean;
+        })
+        .catch(() => caches.match('./'))
+    );
+    return;
+  }
+
+  // Network-first for meta.json so new track updates are picked up when online
   if (url.pathname.endsWith('/meta.json')) {
     event.respondWith(
       fetch(event.request)
-        .then((res) => {
-          const copy = res.clone();
+        .then(async (res) => {
+          const clean = await cleanResponse(res);
+          const copy = clean.clone();
           caches.open(CACHE_NAME).then((c) => c.put(event.request, copy));
-          return res;
+          return clean;
         })
         .catch(() => caches.match(event.request))
     );
     return;
   }
 
-  // Cache-first for app shell so it launches cleanly in Airplane Mode / offline
+  // Cache-first for static app shell assets
   event.respondWith(
     caches.match(event.request).then((cached) => {
       if (cached) return cached;
-      return fetch(event.request).then((res) => {
-        if (res.ok && url.origin === location.origin) {
+      return fetch(event.request).then(async (res) => {
+        if (res.ok && !res.redirected && url.origin === location.origin) {
           const copy = res.clone();
           caches.open(CACHE_NAME).then((c) => c.put(event.request, copy));
         }
