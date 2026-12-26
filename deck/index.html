@@ -1092,6 +1092,45 @@
     let wakeLockSentinel = null;
     let houseSyncOn = false;
     let houseSyncTimer = null;
+    let serverClockOffsetMs = 0;
+    let audioUnlocked = false;
+    // Tiny valid silent WAV to unlock HTML5 Audio synchronously inside user gesture on Silk/Safari
+    const SILENT_WAV = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
+
+    function unlockAudioGesture() {
+      if (audioUnlocked) return;
+      try {
+        if (!audio.src) {
+          audio.src = SILENT_WAV;
+          const p = audio.play();
+          if (p && p.then) {
+            p.then(() => { audio.pause(); audioUnlocked = true; }).catch(() => {});
+          }
+        } else {
+          audioUnlocked = true;
+        }
+      } catch {}
+    }
+
+    function syncedNowMs() {
+      return Date.now() + serverClockOffsetMs;
+    }
+
+    async function calibrateServerClock() {
+      try {
+        const t0 = Date.now();
+        const r = await fetch(`./vault/meta.json?clk=${t0}`, { method: 'HEAD', cache: 'no-store' });
+        const t1 = Date.now();
+        const dateHdr = r.headers.get('Date');
+        if (dateHdr) {
+          const srvMs = Date.parse(dateHdr);
+          if (isFinite(srvMs)) {
+            const rtt = t1 - t0;
+            serverClockOffsetMs = (srvMs + rtt / 2) - t1;
+          }
+        }
+      } catch {}
+    }
 
     function parseDurationSec(tr) {
       if (tr && typeof tr.durationSec === 'number' && tr.durationSec > 1) return tr.durationSec;
@@ -1106,7 +1145,7 @@
       const durs = manifest.tracks.map(parseDurationSec);
       const total = durs.reduce((a, b) => a + b, 0);
       if (total <= 0) return null;
-      const nowSec = (Date.now() / 1000) % total;
+      const nowSec = (syncedNowMs() / 1000) % total;
       let acc = 0;
       for (let i = 0; i < durs.length; i++) {
         if (nowSec < acc + durs[i] || i === durs.length - 1) {
@@ -1195,23 +1234,27 @@
       if (!houseSyncOn || !manifest || !manifest.tracks.length) return;
       const target = computeHouseSyncTarget();
       if (!target) return;
-      if (currentIdx !== target.idx) {
-        await playIndex(target.idx, target.offset);
+      if (currentIdx !== target.idx || !audio.src || audio.src === SILENT_WAV) {
+        await playIndex(target.idx, true);
       } else {
         const diff = Math.abs((audio.currentTime || 0) - target.offset);
-        if (diff > 1.5 && isFinite(audio.duration)) {
+        if (diff > 0.9 && isFinite(audio.duration) && audio.duration > 1) {
           audio.currentTime = Math.min(target.offset, Math.max(0, audio.duration - 0.5));
           syncMediaPosition();
         }
         if (forcePlay && audio.paused) {
           audio.playbackRate = 1.0;
-          await audio.play().catch(() => {});
+          await audio.play().catch((e) => {
+            showToast('再生ボタン（▶）を1回タップして開始してね！');
+          });
         }
       }
       syncTheaterInfo();
     }
 
     async function toggleHouseSync() {
+      // Unlock audio element synchronously inside click handler for Echo Show Silk / Safari
+      unlockAudioGesture();
       houseSyncOn = !houseSyncOn;
       clearInterval(houseSyncTimer);
       if (houseSyncOn) {
@@ -1224,11 +1267,16 @@
         audio.playbackRate = 1.0;
         btnSpeed.textContent = '1.0x';
         syncTheaterInfo();
-        showToast('📻 家じゅう同時再生 ON！他階のEcho Showでも同じボタンを押してね');
+        await calibrateServerClock();
+        const t = computeHouseSyncTarget();
+        const tr = t && manifest ? manifest.tracks[t.idx] : null;
+        showToast(tr
+          ? `📻 同時再生 ON → #${tr.num} ${tr.title} (${fmtTime(t.offset)}) に同期中！`
+          : '📻 家じゅう同時再生 ON！他階のEcho Showでも同じボタンを押してね');
         await alignToHouseSync(true);
         houseSyncTimer = setInterval(() => {
           if (houseSyncOn && isPlaying) alignToHouseSync(false);
-        }, 15000);
+        }, 8000);
       } else {
         syncTheaterInfo();
         showToast('📻 家じゅう同時再生 OFF（通常再生に戻ったわよ）');
@@ -1571,7 +1619,7 @@
       }
     }
 
-    async function playIndex(idx, startOffsetSec = null) {
+    async function playIndex(idx, useLiveSyncOffset = false) {
       const tr = manifest.tracks[idx];
       if (!tr) return;
       currentIdx = idx;
@@ -1590,23 +1638,33 @@
         if (activeAudioUrl) URL.revokeObjectURL(activeAudioUrl);
         activeAudioUrl = URL.createObjectURL(blob);
         audio.src = activeAudioUrl;
+        audio.load();
         audio.playbackRate = houseSyncOn ? 1.0 : speeds[speedIdx];
-        if (startOffsetSec != null && startOffsetSec > 0) {
-          await new Promise((resolve) => {
-            const onMeta = () => {
-              audio.removeEventListener('loadedmetadata', onMeta);
-              try {
-                if (isFinite(audio.duration) && startOffsetSec < audio.duration - 0.5) {
-                  audio.currentTime = startOffsetSec;
-                }
-              } catch {}
-              resolve();
-            };
-            audio.addEventListener('loadedmetadata', onMeta, { once: true });
-            setTimeout(resolve, 1200);
-          });
-        }
+
+        // Start playback FIRST (required by Echo Show Silk / Safari so metadata loads and seek actually sticks!)
         await audio.play();
+        audioUnlocked = true;
+
+        if (useLiveSyncOffset && houseSyncOn) {
+          const seekToLive = () => {
+            if (!houseSyncOn || currentIdx !== idx) return;
+            const fresh = computeHouseSyncTarget();
+            if (!fresh || fresh.idx !== idx) return;
+            if (isFinite(audio.duration) && audio.duration > 1) {
+              const targetSec = Math.min(fresh.offset, Math.max(0, audio.duration - 0.5));
+              if (Math.abs((audio.currentTime || 0) - targetSec) > 0.6) {
+                try { audio.currentTime = targetSec; } catch {}
+              }
+            }
+          };
+          // Apply immediately if ready, plus on loadedmetadata/canplay and a 450ms settle check
+          seekToLive();
+          audio.addEventListener('loadedmetadata', seekToLive, { once: true });
+          audio.addEventListener('canplay', seekToLive, { once: true });
+          setTimeout(seekToLive, 450);
+          setTimeout(seekToLive, 1200);
+        }
+
         requestWakeLock();
         stageBadge.textContent = houseSyncOn ? `${tr.chapter} // HOUSE SYNC` : `${tr.chapter} // RESONATING`;
         document.title = `${tr.title} — TSUMUGI`;
@@ -1623,8 +1681,10 @@
         syncTheaterInfo();
         renderList();
       } catch (e) {
-        stageBadge.textContent = 'OFFLINE ONLY';
-        showToast(e.message || '再生できなかったわ');
+        stageBadge.textContent = 'TAP PLAY ▶';
+        showToast(e && e.name === 'NotAllowedError'
+          ? '▶ 再生ボタンを1回タップすると同期再生が始まるわよ！'
+          : (e.message || '再生できなかったわ'));
       }
     }
 
