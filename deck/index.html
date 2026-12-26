@@ -1440,23 +1440,24 @@
       if (coverUrlCache.has(k)) return coverUrlCache.get(k);
       const cacheKey = `cover_${k}`;
       const rec = await dbGet(cacheKey);
-      if (rec && rec.blob) {
+      const curVer = (manifest && manifest.version) || '';
+      if (rec && rec.blob && (!navigator.onLine || rec.ver === curVer)) {
         const u = URL.createObjectURL(rec.blob);
         coverUrlCache.set(k, u);
         return u;
       }
       if (!navigator.onLine) return './icon-512.png';
       try {
-        const res = await fetch(`./vault/${tr.coverEnc}?v=${encodeURIComponent(manifest.version || '')}`);
-        if (!res.ok) return './icon-512.png';
+        const res = await fetch(`./vault/${tr.coverEnc}?v=${encodeURIComponent(curVer)}`, { cache: 'no-store' });
+        if (!res.ok) return rec && rec.blob ? URL.createObjectURL(rec.blob) : './icon-512.png';
         const plain = await decryptBuffer(aesKey, await res.arrayBuffer());
         const blob = new Blob([plain], { type: 'image/jpeg' });
-        await dbPut(cacheKey, { blob });
+        await dbPut(cacheKey, { blob, ver: curVer });
         const u = URL.createObjectURL(blob);
         coverUrlCache.set(k, u);
         return u;
       } catch {
-        return './icon-512.png';
+        return rec && rec.blob ? URL.createObjectURL(rec.blob) : './icon-512.png';
       }
     }
 
