@@ -171,6 +171,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      flex-wrap: wrap;
       gap: 10px;
       padding: 12px 16px;
       border-radius: 18px;
@@ -208,6 +209,7 @@
     .top-btns {
       display: flex;
       align-items: center;
+      flex-wrap: wrap;
       gap: 8px;
     }
     .chip-btn {
@@ -557,6 +559,211 @@
       white-space: nowrap;
     }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* Cover quick fullscreen button */
+    .fs-quick-btn {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(9, 11, 19, 0.68);
+      color: var(--text);
+      font-size: 16px;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      backdrop-filter: blur(10px);
+      z-index: 4;
+    }
+    .fs-quick-btn:hover { border-color: var(--cyan); color: var(--cyan); }
+    .chip-btn.sync-on {
+      background: var(--grad);
+      color: #090b13;
+      border-color: transparent;
+      font-weight: 800;
+      box-shadow: 0 0 18px rgba(138, 204, 232, 0.45);
+    }
+
+    /* Theater Fullscreen Showcase Overlay (Optimized for Echo Show / Tablet / Phone) */
+    .theater {
+      position: fixed;
+      inset: 0;
+      z-index: 500;
+      background: #060810;
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .theater.open { display: flex; }
+    .th-bg {
+      position: absolute;
+      inset: -10%;
+      background-size: cover;
+      background-position: center;
+      filter: blur(44px) saturate(1.45) brightness(0.38);
+      transform: scale(1.1);
+      transition: background-image 0.9s ease;
+      pointer-events: none;
+    }
+    .th-art-wrap {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+    .th-art {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      transition: opacity 0.45s ease;
+      filter: drop-shadow(0 18px 48px rgba(0, 0, 0, 0.7));
+    }
+    .theater.fit-cover .th-art {
+      object-fit: cover;
+    }
+    .th-vignette {
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(180deg, rgba(6, 8, 16, 0.65) 0%, rgba(6, 8, 16, 0.0) 24%, rgba(6, 8, 16, 0.0) 54%, rgba(6, 8, 16, 0.88) 100%);
+      pointer-events: none;
+    }
+    .th-top {
+      position: relative;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: calc(14px + env(safe-area-inset-top, 0px)) 18px 10px;
+      transition: opacity 0.45s ease, transform 0.45s ease;
+    }
+    .th-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      background: rgba(9, 11, 19, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: var(--cyan);
+      backdrop-filter: blur(12px);
+    }
+    .th-pill.live {
+      background: rgba(138, 204, 232, 0.22);
+      border-color: var(--cyan);
+      color: #fff;
+    }
+    .th-top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+    .th-btn {
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(9, 11, 19, 0.68);
+      color: var(--text);
+      padding: 8px 13px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      backdrop-filter: blur(12px);
+    }
+    .th-btn.active {
+      background: var(--grad);
+      color: #090b13;
+      border-color: transparent;
+    }
+    .th-bottom {
+      position: relative;
+      z-index: 10;
+      padding: 0 24px calc(18px + env(safe-area-inset-bottom, 0px));
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .th-eq-canvas {
+      width: 100%;
+      height: clamp(72px, 16vh, 130px);
+      display: block;
+      pointer-events: none;
+    }
+    .th-meta-row {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .th-title {
+      font-size: clamp(20px, 3.6vw, 34px);
+      font-weight: 800;
+      line-height: 1.2;
+      text-shadow: 0 4px 20px rgba(0, 0, 0, 0.85);
+    }
+    .th-sub {
+      font-size: clamp(12px, 1.8vw, 15px);
+      color: rgba(235, 242, 255, 0.82);
+      margin-top: 3px;
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.85);
+    }
+    .th-time {
+      font-size: 13px;
+      color: rgba(235, 242, 255, 0.85);
+      font-variant-numeric: tabular-nums;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.8);
+    }
+    .th-prog-bg {
+      width: 100%;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.18);
+      overflow: hidden;
+    }
+    .th-prog-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--grad);
+      transition: width 0.2s linear;
+    }
+    .th-controls {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      margin-top: 2px;
+      transition: opacity 0.45s ease, transform 0.45s ease;
+    }
+    .theater.hud-idle .th-top {
+      opacity: 0;
+      transform: translateY(-10px);
+      pointer-events: none;
+    }
+    .theater.hud-idle .th-controls {
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+    }
+    @media (max-width: 600px) {
+      .th-bottom { padding: 0 14px calc(14px + env(safe-area-inset-bottom, 0px)); }
+      .top-btns { gap: 5px; }
+      .chip-btn { padding: 6px 9px; font-size: 11px; }
+    }
   </style>
 </head>
 <body>
@@ -596,6 +803,8 @@
         </div>
       </div>
       <div class="top-btns">
+        <button class="chip-btn" id="btnHouseSync" title="全階Echo Show等で同じ曲・同じ箇所を同時再生">📻 同時再生</button>
+        <button class="chip-btn" id="btnTheater" title="楽曲カード＋イコライザーを全画面表示">⛶ 全画面</button>
         <button class="chip-btn" id="btnSync" title="最新プレイリストを確認">🔄 最新同期</button>
         <button class="chip-btn" id="btnGuide">📱 ホーム追加</button>
         <button class="chip-btn" id="btnLock">🔒 ロック</button>
@@ -620,10 +829,11 @@
 
     <main class="grid">
       <section class="stage">
-        <div class="cover-box">
+        <div class="cover-box" id="coverBox">
           <img id="stageCover" src="./icon-512.png" alt="Cover" />
           <div class="cover-grad"></div>
           <div class="badge-top" id="stageBadge">READY</div>
+          <button class="fs-quick-btn" id="btnCoverFs" title="全画面シアター表示">⛶</button>
           <canvas class="eq-canvas" id="eqCanvas" width="420" height="58"></canvas>
         </div>
 
@@ -667,6 +877,42 @@
   </div>
 
   <div class="toast" id="toast"></div>
+
+  <!-- Theater Fullscreen Showcase Overlay -->
+  <div class="theater" id="theater">
+    <div class="th-bg" id="thBg"></div>
+    <div class="th-art-wrap">
+      <img class="th-art" id="thArt" src="./icon-512.png" alt="Tsumugi Cover" />
+    </div>
+    <div class="th-vignette"></div>
+
+    <div class="th-top" id="thTop">
+      <div class="th-pill" id="thPill">🎧 TSUMUGI // THEATER</div>
+      <div class="th-top-actions">
+        <button class="th-btn" id="thBtnSync">📻 家じゅう同時再生 OFF</button>
+        <button class="th-btn" id="thBtnFit">🖼 全面フィット</button>
+        <button class="th-btn" id="thBtnClose">✕ 閉じる</button>
+      </div>
+    </div>
+
+    <div class="th-bottom">
+      <canvas class="th-eq-canvas" id="thEqCanvas" width="1200" height="140"></canvas>
+      <div class="th-meta-row">
+        <div>
+          <div class="th-title" id="thTitle">TSUMUGI // PRIVATE DECK</div>
+          <div class="th-sub" id="thSub">Project RESONANCE</div>
+        </div>
+        <div class="th-time" id="thTime">0:00 / 0:00</div>
+      </div>
+      <div class="th-prog-bg"><div class="th-prog-fill" id="thProgFill"></div></div>
+      <div class="th-controls" id="thControls">
+        <button class="c-btn" id="thPrev" title="前の曲">⏮</button>
+        <button class="c-btn c-play" id="thPlay" title="再生 / 一時停止">▶</button>
+        <button class="c-btn" id="thNext" title="次の曲">⏭</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Native direct audio element (no WebAudio hijacking -> 100% stable iOS/Android background & Bluetooth playback!) -->
   <audio id="audioEl" playsinline preload="auto"></audio>
 
@@ -779,6 +1025,26 @@
     const btnCacheAll = document.getElementById('btnCacheAll');
     const btnClearCache = document.getElementById('btnClearCache');
     const btnSync = document.getElementById('btnSync');
+    const btnHouseSync = document.getElementById('btnHouseSync');
+    const btnTheater = document.getElementById('btnTheater');
+    const btnCoverFs = document.getElementById('btnCoverFs');
+    const coverBox = document.getElementById('coverBox');
+    const theaterEl = document.getElementById('theater');
+    const thBg = document.getElementById('thBg');
+    const thArt = document.getElementById('thArt');
+    const thPill = document.getElementById('thPill');
+    const thBtnSync = document.getElementById('thBtnSync');
+    const thBtnFit = document.getElementById('thBtnFit');
+    const thBtnClose = document.getElementById('thBtnClose');
+    const thTitle = document.getElementById('thTitle');
+    const thSub = document.getElementById('thSub');
+    const thTime = document.getElementById('thTime');
+    const thProgFill = document.getElementById('thProgFill');
+    const thPlay = document.getElementById('thPlay');
+    const thPrev = document.getElementById('thPrev');
+    const thNext = document.getElementById('thNext');
+    const thEqCanvas = document.getElementById('thEqCanvas');
+    const thEqCtx = thEqCanvas.getContext('2d');
     const progWrap = document.getElementById('progWrap');
     const progFill = document.getElementById('progFill');
     const progText = document.getElementById('progText');
@@ -820,6 +1086,154 @@
     let speedIdx = 1;
     let seeking = false;
     let busyCaching = false;
+    let theaterOpen = false;
+    let theaterFitCover = false;
+    let hudTimer = null;
+    let wakeLockSentinel = null;
+    let houseSyncOn = false;
+    let houseSyncTimer = null;
+
+    function parseDurationSec(tr) {
+      if (tr && typeof tr.durationSec === 'number' && tr.durationSec > 1) return tr.durationSec;
+      const s = String((tr && tr.duration) || '');
+      const m = s.match(/^(\d+):(\d{2})$/);
+      if (m) return parseInt(m[1], 10) * 60 + parseInt(m[2], 10);
+      return 220;
+    }
+
+    function computeHouseSyncTarget() {
+      if (!manifest || !manifest.tracks.length) return null;
+      const durs = manifest.tracks.map(parseDurationSec);
+      const total = durs.reduce((a, b) => a + b, 0);
+      if (total <= 0) return null;
+      const nowSec = (Date.now() / 1000) % total;
+      let acc = 0;
+      for (let i = 0; i < durs.length; i++) {
+        if (nowSec < acc + durs[i] || i === durs.length - 1) {
+          return { idx: i, offset: Math.max(0, Math.min(durs[i] - 0.5, nowSec - acc)), total };
+        }
+        acc += durs[i];
+      }
+      return { idx: 0, offset: 0, total };
+    }
+
+    async function requestWakeLock() {
+      if (!('wakeLock' in navigator) || wakeLockSentinel) return;
+      try {
+        wakeLockSentinel = await navigator.wakeLock.request('screen');
+        wakeLockSentinel.addEventListener('release', () => { wakeLockSentinel = null; });
+      } catch {}
+    }
+
+    async function releaseWakeLock() {
+      if (wakeLockSentinel) {
+        try { await wakeLockSentinel.release(); } catch {}
+        wakeLockSentinel = null;
+      }
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && (theaterOpen || isPlaying)) {
+        requestWakeLock();
+      }
+    });
+
+    function syncTheaterInfo() {
+      const tr = currentIdx >= 0 && manifest ? manifest.tracks[currentIdx] : (manifest && manifest.tracks[0]);
+      if (tr) {
+        thTitle.textContent = tr.title;
+        thSub.textContent = `Track ${tr.num} · ${tr.chapter} — 紡 (Tsumugi)`;
+        const cov = coverUrlCache.get(trackKey(tr)) || stageCover.src || './icon-512.png';
+        thArt.src = cov;
+        thBg.style.backgroundImage = `url('${cov}')`;
+      }
+      thPlay.textContent = isPlaying ? '⏸' : '▶';
+      thPill.textContent = houseSyncOn ? '📻 HOUSE SYNC · LIVE' : '🎧 TSUMUGI // THEATER';
+      thPill.classList.toggle('live', houseSyncOn);
+      thBtnSync.textContent = houseSyncOn ? '📻 家じゅう同時再生 ON' : '📻 家じゅう同時再生 OFF';
+      thBtnSync.classList.toggle('active', houseSyncOn);
+      btnHouseSync.classList.toggle('sync-on', houseSyncOn);
+      btnHouseSync.textContent = houseSyncOn ? '📻 同時再生中' : '📻 同時再生';
+    }
+
+    function wakeTheaterHud() {
+      theaterEl.classList.remove('hud-idle');
+      clearTimeout(hudTimer);
+      if (theaterOpen) {
+        hudTimer = setTimeout(() => {
+          if (theaterOpen && isPlaying) theaterEl.classList.add('hud-idle');
+        }, 4000);
+      }
+    }
+
+    async function openTheater() {
+      theaterOpen = true;
+      theaterEl.classList.add('open');
+      syncTheaterInfo();
+      wakeTheaterHud();
+      requestWakeLock();
+      try {
+        if (document.documentElement.requestFullscreen && !document.fullscreenElement) {
+          await document.documentElement.requestFullscreen();
+        }
+      } catch {}
+    }
+
+    async function closeTheater() {
+      theaterOpen = false;
+      theaterEl.classList.remove('open', 'hud-idle');
+      clearTimeout(hudTimer);
+      try {
+        if (document.fullscreenElement && document.exitFullscreen) {
+          await document.exitFullscreen();
+        }
+      } catch {}
+      if (!isPlaying) releaseWakeLock();
+    }
+
+    async function alignToHouseSync(forcePlay = false) {
+      if (!houseSyncOn || !manifest || !manifest.tracks.length) return;
+      const target = computeHouseSyncTarget();
+      if (!target) return;
+      if (currentIdx !== target.idx) {
+        await playIndex(target.idx, target.offset);
+      } else {
+        const diff = Math.abs((audio.currentTime || 0) - target.offset);
+        if (diff > 1.5 && isFinite(audio.duration)) {
+          audio.currentTime = Math.min(target.offset, Math.max(0, audio.duration - 0.5));
+          syncMediaPosition();
+        }
+        if (forcePlay && audio.paused) {
+          audio.playbackRate = 1.0;
+          await audio.play().catch(() => {});
+        }
+      }
+      syncTheaterInfo();
+    }
+
+    async function toggleHouseSync() {
+      houseSyncOn = !houseSyncOn;
+      clearInterval(houseSyncTimer);
+      if (houseSyncOn) {
+        shuffleOn = false;
+        btnShuffle.classList.remove('active');
+        repeatMode = 'all';
+        btnRepeat.textContent = '🔁';
+        btnRepeat.classList.add('active');
+        speedIdx = 1;
+        audio.playbackRate = 1.0;
+        btnSpeed.textContent = '1.0x';
+        syncTheaterInfo();
+        showToast('📻 家じゅう同時再生 ON！他階のEcho Showでも同じボタンを押してね');
+        await alignToHouseSync(true);
+        houseSyncTimer = setInterval(() => {
+          if (houseSyncOn && isPlaying) alignToHouseSync(false);
+        }, 15000);
+      } else {
+        syncTheaterInfo();
+        showToast('📻 家じゅう同時再生 OFF（通常再生に戻ったわよ）');
+      }
+    }
 
     function showToast(msg) {
       toastEl.textContent = msg;
@@ -1100,6 +1514,7 @@
           if (currentIdx >= 0 && manifest.tracks[currentIdx] && trackKey(manifest.tracks[currentIdx]) === k) {
             stageCover.src = url;
             ambientImg.style.backgroundImage = `url('${url}')`;
+            syncTheaterInfo();
           }
         });
       }
@@ -1111,6 +1526,7 @@
         const cov = await getCoverUrl(first);
         stageCover.src = cov;
         ambientImg.style.backgroundImage = `url('${cov}')`;
+        syncTheaterInfo();
       }
     }
 
@@ -1155,7 +1571,7 @@
       }
     }
 
-    async function playIndex(idx) {
+    async function playIndex(idx, startOffsetSec = null) {
       const tr = manifest.tracks[idx];
       if (!tr) return;
       currentIdx = idx;
@@ -1167,15 +1583,32 @@
       const cov = await getCoverUrl(tr);
       stageCover.src = cov;
       ambientImg.style.backgroundImage = `url('${cov}')`;
+      syncTheaterInfo();
 
       try {
         const blob = await getAudioBlob(tr);
         if (activeAudioUrl) URL.revokeObjectURL(activeAudioUrl);
         activeAudioUrl = URL.createObjectURL(blob);
         audio.src = activeAudioUrl;
-        audio.playbackRate = speeds[speedIdx];
+        audio.playbackRate = houseSyncOn ? 1.0 : speeds[speedIdx];
+        if (startOffsetSec != null && startOffsetSec > 0) {
+          await new Promise((resolve) => {
+            const onMeta = () => {
+              audio.removeEventListener('loadedmetadata', onMeta);
+              try {
+                if (isFinite(audio.duration) && startOffsetSec < audio.duration - 0.5) {
+                  audio.currentTime = startOffsetSec;
+                }
+              } catch {}
+              resolve();
+            };
+            audio.addEventListener('loadedmetadata', onMeta, { once: true });
+            setTimeout(resolve, 1200);
+          });
+        }
         await audio.play();
-        stageBadge.textContent = `${tr.chapter} // RESONATING`;
+        requestWakeLock();
+        stageBadge.textContent = houseSyncOn ? `${tr.chapter} // HOUSE SYNC` : `${tr.chapter} // RESONATING`;
         document.title = `${tr.title} — TSUMUGI`;
 
         if ('mediaSession' in navigator) {
@@ -1187,6 +1620,7 @@
           });
         }
         syncMediaPosition();
+        syncTheaterInfo();
         renderList();
       } catch (e) {
         stageBadge.textContent = 'OFFLINE ONLY';
@@ -1220,28 +1654,40 @@
       isPlaying = true;
       btnPlay.textContent = '⏸';
       syncMediaPosition();
+      syncTheaterInfo();
+      wakeTheaterHud();
+      requestWakeLock();
       renderList();
     });
     audio.addEventListener('pause', () => {
       isPlaying = false;
       btnPlay.textContent = '▶';
       syncMediaPosition();
+      syncTheaterInfo();
+      theaterEl.classList.remove('hud-idle');
+      if (!theaterOpen) releaseWakeLock();
       renderList();
     });
     audio.addEventListener('timeupdate', () => {
       if (seeking || !audio.duration) return;
-      seekBar.value = Math.round((audio.currentTime / audio.duration) * 1000);
+      const pct = (audio.currentTime / audio.duration) * 100;
+      seekBar.value = Math.round(pct * 10);
       curTimeEl.textContent = fmtTime(audio.currentTime);
       durTimeEl.textContent = fmtTime(audio.duration);
+      thTime.textContent = `${fmtTime(audio.currentTime)} / ${fmtTime(audio.duration)}`;
+      thProgFill.style.width = `${Math.min(100, Math.max(0, pct))}%`;
     });
     audio.addEventListener('loadedmetadata', () => {
       durTimeEl.textContent = fmtTime(audio.duration);
+      thTime.textContent = `${fmtTime(audio.currentTime)} / ${fmtTime(audio.duration)}`;
       syncMediaPosition();
     });
     audio.addEventListener('seeked', syncMediaPosition);
     audio.addEventListener('ratechange', syncMediaPosition);
     audio.addEventListener('ended', () => {
-      if (repeatMode === 'one') {
+      if (houseSyncOn) {
+        alignToHouseSync(true);
+      } else if (repeatMode === 'one') {
         audio.currentTime = 0;
         audio.play();
       } else if (repeatMode === 'all') {
@@ -1257,8 +1703,9 @@
       if (e.key === 'Enter') unlockWithPasscode(passInput.value.trim());
     });
     btnPlay.addEventListener('click', () => {
-      if (currentIdx === -1) { playIndex(0); return; }
-      if (audio.paused) audio.play(); else audio.pause();
+      if (currentIdx === -1) { houseSyncOn ? alignToHouseSync(true) : playIndex(0); return; }
+      if (audio.paused) { houseSyncOn ? alignToHouseSync(true) : audio.play(); }
+      else audio.pause();
     });
     btnPrev.addEventListener('click', () => {
       if (audio.currentTime > 3) { audio.currentTime = 0; syncMediaPosition(); }
@@ -1304,6 +1751,45 @@
     searchInput.addEventListener('input', renderList);
     btnCacheAll.addEventListener('click', cacheAllTracks);
     btnSync.addEventListener('click', syncLatestPlaylist);
+    btnHouseSync.addEventListener('click', toggleHouseSync);
+    btnTheater.addEventListener('click', openTheater);
+    btnCoverFs.addEventListener('click', (e) => { e.stopPropagation(); openTheater(); });
+    coverBox.addEventListener('click', () => openTheater());
+    thBtnClose.addEventListener('click', (e) => { e.stopPropagation(); closeTheater(); });
+    thBtnSync.addEventListener('click', (e) => { e.stopPropagation(); toggleHouseSync(); wakeTheaterHud(); });
+    thBtnFit.addEventListener('click', (e) => {
+      e.stopPropagation();
+      theaterFitCover = !theaterFitCover;
+      theaterEl.classList.toggle('fit-cover', theaterFitCover);
+      thBtnFit.textContent = theaterFitCover ? '🖼 全体表示' : '🖼 全面フィット';
+      wakeTheaterHud();
+    });
+    thPlay.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (currentIdx === -1) { houseSyncOn ? alignToHouseSync(true) : playIndex(0); }
+      else if (audio.paused) { houseSyncOn ? alignToHouseSync(true) : audio.play(); }
+      else audio.pause();
+      wakeTheaterHud();
+    });
+    thPrev.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (houseSyncOn) { showToast('同時再生中は共通ラジオ進行よ（OFFで自由に曲送りOK）'); return; }
+      if (audio.currentTime > 3) { audio.currentTime = 0; syncMediaPosition(); }
+      else nextTrack(-1);
+      wakeTheaterHud();
+    });
+    thNext.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (houseSyncOn) { showToast('同時再生中は共通ラジオ進行よ（OFFで自由に曲送りOK）'); return; }
+      nextTrack(1);
+      wakeTheaterHud();
+    });
+    theaterEl.addEventListener('click', wakeTheaterHud);
+    theaterEl.addEventListener('mousemove', wakeTheaterHud);
+    theaterEl.addEventListener('touchstart', wakeTheaterHud, { passive: true });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && theaterOpen) closeTheater();
+    });
     btnClearCache.addEventListener('click', async () => {
       if (!confirm('端末に保存したオフライン音源キャッシュを削除する？（またWi-Fiで再保存できるわよ）')) return;
       await dbClear();
@@ -1340,32 +1826,51 @@
       s('seekto', (d) => { if (d && d.seekTime != null) { audio.currentTime = Math.max(0, Math.min(audio.duration || 0, d.seekTime)); syncMediaPosition(); } });
     }
 
-    // Smooth EQ-Eye Wave Visual (Battery-friendly & iOS background-safe)
+    // Smooth EQ-Eye Wave Visual (Main Card + Big Theater Showcase)
     let phase = 0;
-    function drawWave() {
-      requestAnimationFrame(drawWave);
-      const w = eqCanvas.width, h = eqCanvas.height;
-      eqCtx.clearRect(0, 0, w, h);
-      const grad = eqCtx.createLinearGradient(0, 0, w, 0);
+    function renderEqOn(ctx, w, h, bars, glow) {
+      ctx.clearRect(0, 0, w, h);
+      const grad = ctx.createLinearGradient(0, 0, w, 0);
       grad.addColorStop(0.0, '#8ACCE8');
       grad.addColorStop(0.35, '#9FA8E2');
       grad.addColorStop(0.7, '#FFA590');
       grad.addColorStop(1.0, '#FFD479');
 
-      phase += isPlaying ? 0.085 : 0.02;
-      const bars = 36;
       const step = w / bars;
+      ctx.save();
+      if (glow && isPlaying) {
+        ctx.shadowColor = 'rgba(138, 204, 232, 0.55)';
+        ctx.shadowBlur = 14;
+      }
       for (let i = 0; i < bars; i++) {
         const env = Math.sin(((i + 0.5) / bars) * Math.PI);
-        const wave = Math.abs(Math.sin(phase + i * 0.42) * Math.cos(phase * 0.65 - i * 0.21));
-        const bh = isPlaying ? Math.max(4, wave * (h - 12) * (0.45 + 0.55 * env)) : (4 + env * 5);
-        eqCtx.fillStyle = grad;
-        eqCtx.globalAlpha = isPlaying ? 0.85 : 0.35;
-        eqCtx.beginPath();
-        eqCtx.roundRect(i * step + 2, h - bh - 3, Math.max(3, step - 4), bh, 3);
-        eqCtx.fill();
+        const wave = Math.abs(
+          Math.sin(phase + i * 0.38) * Math.cos(phase * 0.65 - i * 0.19) +
+          0.35 * Math.sin(phase * 1.35 - i * 0.55)
+        ) / 1.35;
+        const bh = isPlaying ? Math.max(5, wave * (h - 14) * (0.38 + 0.62 * env)) : (5 + env * 7);
+        ctx.fillStyle = grad;
+        ctx.globalAlpha = isPlaying ? 0.9 : 0.35;
+        const rx = i * step + 2;
+        const ry = h - bh - 4;
+        const rw = Math.max(3, step - 5);
+        if (typeof ctx.roundRect === 'function') {
+          ctx.beginPath();
+          ctx.roundRect(rx, ry, rw, bh, 4);
+          ctx.fill();
+        } else {
+          ctx.fillRect(rx, ry, rw, bh);
+        }
       }
-      eqCtx.globalAlpha = 1;
+      ctx.restore();
+    }
+    function drawWave() {
+      requestAnimationFrame(drawWave);
+      phase += isPlaying ? 0.085 : 0.02;
+      renderEqOn(eqCtx, eqCanvas.width, eqCanvas.height, 36, false);
+      if (theaterOpen) {
+        renderEqOn(thEqCtx, thEqCanvas.width, thEqCanvas.height, 64, true);
+      }
     }
     drawWave();
 
