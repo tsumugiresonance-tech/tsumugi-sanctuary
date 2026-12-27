@@ -298,8 +298,94 @@
       align-items: start;
     }
     .grid > * { min-width: 0; max-width: 100%; }
+    .left-col {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      min-width: 0;
+    }
     @media (max-width: 860px) {
       .grid { grid-template-columns: minmax(0, 1fr); }
+    }
+
+    /* Lyrics Card (below Player) */
+    .lyrics-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 15px 18px;
+      backdrop-filter: blur(22px);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.36);
+    }
+    .lyrics-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .lyrics-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+    .lyrics-title small {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .lyrics-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .lyrics-body {
+      max-height: 360px;
+      overflow-y: auto;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: rgba(9, 11, 19, 0.48);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      font-size: 13.5px;
+      line-height: 1.85;
+      color: rgba(244, 247, 255, 0.92);
+      white-space: pre-wrap;
+      word-break: break-word;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(138, 204, 232, 0.35) transparent;
+    }
+    .lyrics-body.large { font-size: 15.5px; line-height: 1.95; }
+    .lyrics-card.collapsed .lyrics-body { display: none; }
+    .lyric-sec {
+      display: inline-block;
+      margin: 10px 0 3px;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--cyan);
+      background: rgba(138, 204, 232, 0.14);
+      border: 1px solid rgba(138, 204, 232, 0.28);
+    }
+    .lyric-sec:first-child { margin-top: 0; }
+    .lyric-line { display: block; }
+    .lyric-gap { display: block; height: 8px; }
+    .lyric-empty {
+      color: var(--muted);
+      font-size: 12.5px;
+      text-align: center;
+      padding: 18px 8px;
     }
 
     /* Stage */
@@ -890,6 +976,7 @@
     </section>
 
     <main class="grid">
+      <div class="left-col">
       <section class="stage">
         <div class="cover-box" id="coverBox">
           <img id="stageCover" src="./icon-512.png" alt="Cover" />
@@ -928,6 +1015,20 @@
           <button class="chip-btn" id="btnSpeed">1.0x</button>
         </div>
       </section>
+
+      <section class="lyrics-card" id="lyricsCard">
+        <div class="lyrics-head">
+          <div class="lyrics-title">📝 リリック <small id="lyricsTrackName">—</small></div>
+          <div class="lyrics-actions">
+            <button class="chip-btn" id="btnLyricsSize" title="歌詞の文字サイズ切替">A+</button>
+            <button class="chip-btn" id="btnLyricsToggle" title="リリック欄を開閉">折りたたむ</button>
+          </div>
+        </div>
+        <div class="lyrics-body" id="lyricsBody">
+          <div class="lyric-empty">曲を選ぶと、ここに歌詞が表示されるわよ 🎧</div>
+        </div>
+      </section>
+      </div>
 
       <section class="plist">
         <div class="plist-head">
@@ -1139,6 +1240,11 @@
     const rowsEl = document.getElementById('rows');
     const plistTitle = document.getElementById('plistTitle');
     const searchInput = document.getElementById('searchInput');
+    const lyricsCard = document.getElementById('lyricsCard');
+    const lyricsTrackName = document.getElementById('lyricsTrackName');
+    const lyricsBody = document.getElementById('lyricsBody');
+    const btnLyricsSize = document.getElementById('btnLyricsSize');
+    const btnLyricsToggle = document.getElementById('btnLyricsToggle');
     const toastEl = document.getElementById('toast');
     const audio = document.getElementById('audioEl');
     const eqCanvas = document.getElementById('eqCanvas');
@@ -1247,6 +1353,53 @@
       if (document.visibilityState === 'visible' && (theaterOpen || isPlaying)) {
         requestWakeLock();
       }
+    });
+
+    function renderLyrics(tr) {
+      if (!lyricsBody) return;
+      if (!tr) {
+        lyricsTrackName.textContent = '—';
+        lyricsBody.innerHTML = '<div class="lyric-empty">曲を選ぶと、ここに歌詞が表示されるわよ 🎧</div>';
+        return;
+      }
+      lyricsTrackName.textContent = tr.title || '';
+      const raw = (tr.lyrics || '').trim();
+      if (!raw) {
+        lyricsBody.innerHTML = '<div class="lyric-empty">この曲の歌詞データはまだ登録されていないみたい…（🔄 最新同期を押してみてね！）</div>';
+        return;
+      }
+      const frag = document.createDocumentFragment();
+      const lines = raw.split(/\r?\n/);
+      for (const line of lines) {
+        const s = line.trim();
+        if (!s) {
+          const gap = document.createElement('span');
+          gap.className = 'lyric-gap';
+          frag.appendChild(gap);
+        } else if (/^\[[^\]]+\]$/.test(s)) {
+          const sec = document.createElement('span');
+          sec.className = 'lyric-sec';
+          sec.textContent = s.slice(1, -1);
+          frag.appendChild(sec);
+        } else {
+          const span = document.createElement('span');
+          span.className = 'lyric-line';
+          span.textContent = s;
+          frag.appendChild(span);
+        }
+      }
+      lyricsBody.innerHTML = '';
+      lyricsBody.appendChild(frag);
+      lyricsBody.scrollTop = 0;
+    }
+
+    btnLyricsToggle.addEventListener('click', () => {
+      const collapsed = lyricsCard.classList.toggle('collapsed');
+      btnLyricsToggle.textContent = collapsed ? '開く' : '折りたたむ';
+    });
+    btnLyricsSize.addEventListener('click', () => {
+      const lg = lyricsBody.classList.toggle('large');
+      btnLyricsSize.textContent = lg ? 'A-' : 'A+';
     });
 
     function syncTheaterInfo() {
@@ -1989,10 +2142,13 @@
         const first = manifest.tracks[0];
         stageTitle.textContent = first.title;
         stageSub.textContent = `Track ${first.num} · ${first.chapter}`;
+        renderLyrics(first);
         const cov = await getCoverUrl(first);
         stageCover.src = cov;
         ambientImg.style.backgroundImage = `url('${cov}')`;
         syncTheaterInfo();
+      } else if (currentIdx >= 0 && manifest.tracks[currentIdx]) {
+        renderLyrics(manifest.tracks[currentIdx]);
       }
     }
 
@@ -2041,8 +2197,10 @@
       const tr = manifest.tracks[idx];
       if (!tr) return;
       currentIdx = idx;
+      resetEqDynamics();
       stageTitle.textContent = tr.title;
       stageSub.textContent = `Track ${tr.num} · ${tr.chapter}`;
+      renderLyrics(tr);
       stageBadge.textContent = cachedAudioIds.has(trackKey(tr)) ? `${tr.chapter} // OFFLINE` : 'LOADING...';
       renderList();
 
@@ -2063,7 +2221,8 @@
         ensureAudioAnalyser();
         await audio.play();
         audioUnlocked = true;
-        if (isIOS) buildIosEnvelope(blob, trackKey(tr));
+        // Pre-decode precision multi-band audio envelope in background (universal fallback so NO track ever desyncs!)
+        buildAudioEnvelope(blob, trackKey(tr));
 
         if (useLiveSyncOffset && houseSyncOn) {
           const seekToLive = () => {
@@ -2469,16 +2628,27 @@
       s('seekto', (d) => { if (d && d.seekTime != null) { audio.currentTime = Math.max(0, Math.min(audio.duration || 0, d.seekTime)); syncMediaPosition(); } });
     }
 
-    // Real-Time Audio-Reactive EQ-Eye Spectrum Engine (Web Audio FFT + Safe iOS Envelope)
+    // Real-Time Audio-Reactive EQ-Eye Spectrum Engine v2 (High-Res 2048 FFT + Dynamic AGC + Universal Multi-Band Envelope)
     const isIOS = /iP(hone|ad|od)/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
     let audioCtx = null;
     let analyser = null;
     let mediaSource = null;
     let freqBins = null;
+    let prevBins = null;
     let analyserFailed = false;
-    const iosEnvelopeCache = new Map();
-    const smoothBars = new Float32Array(64);
+    let silentFftFrames = 0;
+    let eqAgcPeak = 0.35;
+    let eqAgcFloor = 0.03;
+    const audioEnvelopeCache = new Map();
+    const audioEnvelopeLoading = new Set();
     let phase = 0;
+
+    function resetEqDynamics() {
+      eqAgcPeak = 0.35;
+      eqAgcFloor = 0.03;
+      silentFftFrames = 0;
+      if (prevBins) prevBins.fill(0);
+    }
 
     function ensureAudioAnalyser() {
       if (isIOS || analyserFailed) return;
@@ -2488,14 +2658,15 @@
         if (!audioCtx) {
           audioCtx = new AC();
           analyser = audioCtx.createAnalyser();
-          analyser.fftSize = 512;
-          analyser.smoothingTimeConstant = 0.76;
-          analyser.minDecibels = -86;
-          analyser.maxDecibels = -16;
+          analyser.fftSize = 2048;
+          analyser.smoothingTimeConstant = 0.62;
+          analyser.minDecibels = -92;
+          analyser.maxDecibels = -10;
           mediaSource = audioCtx.createMediaElementSource(audio);
           mediaSource.connect(analyser);
           analyser.connect(audioCtx.destination);
           freqBins = new Uint8Array(analyser.frequencyBinCount);
+          prevBins = new Float32Array(64);
         }
         if (audioCtx.state === 'suspended') {
           audioCtx.resume().catch(() => {});
@@ -2505,85 +2676,176 @@
       }
     }
 
-    async function buildIosEnvelope(blob, key) {
-      if (iosEnvelopeCache.has(key)) return;
+    async function buildAudioEnvelope(blob, key) {
+      if (audioEnvelopeCache.has(key) || audioEnvelopeLoading.has(key)) return;
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return;
+      audioEnvelopeLoading.add(key);
       try {
         const tmpCtx = new AC();
         const ab = await blob.arrayBuffer();
         const audioBuf = await tmpCtx.decodeAudioData(ab.slice(0));
-        const ch = audioBuf.getChannelData(0);
-        const fps = 15;
+        const ch0 = audioBuf.getChannelData(0);
+        const ch1 = audioBuf.numberOfChannels > 1 ? audioBuf.getChannelData(1) : ch0;
+        const fps = 30;
         const step = Math.max(1, Math.floor(audioBuf.sampleRate / fps));
-        const len = Math.ceil(ch.length / step);
-        const env = new Float32Array(len);
+        const len = Math.ceil(ch0.length / step);
+        // 3-band real audio envelope: low (bass/kick via 1-pole LP), mid (vocals/piano), high (sparkle/hats via diff)
+        const lowArr = new Float32Array(len);
+        const midArr = new Float32Array(len);
+        const highArr = new Float32Array(len);
+        let lp = 0;
+        let prevS = 0;
+        let maxL = 0.01, maxM = 0.01, maxH = 0.01;
+        const lpAlpha = 0.045;
         for (let i = 0; i < len; i++) {
-          let sum = 0;
+          let sumL = 0, sumM = 0, sumH = 0;
           const start = i * step;
-          const end = Math.min(ch.length, start + step);
-          const stride = Math.max(1, Math.floor((end - start) / 64));
+          const end = Math.min(ch0.length, start + step);
+          const stride = Math.max(1, Math.floor((end - start) / 160));
           let cnt = 0;
           for (let j = start; j < end; j += stride) {
-            const v = ch[j];
-            sum += v * v;
+            const s = (ch0[j] + ch1[j]) * 0.5;
+            lp += (s - lp) * lpAlpha;
+            const hi = s - prevS;
+            const mid = s - lp - hi * 0.35;
+            prevS = s;
+            sumL += lp * lp;
+            sumM += mid * mid;
+            sumH += hi * hi;
             cnt++;
           }
-          env[i] = Math.min(1, Math.sqrt(sum / Math.max(1, cnt)) * 3.2);
+          const inv = 1 / Math.max(1, cnt);
+          const l = Math.sqrt(sumL * inv);
+          const m = Math.sqrt(sumM * inv);
+          const h = Math.sqrt(sumH * inv);
+          lowArr[i] = l; midArr[i] = m; highArr[i] = h;
+          if (l > maxL) maxL = l;
+          if (m > maxM) maxM = m;
+          if (h > maxH) maxH = h;
         }
-        iosEnvelopeCache.set(key, { fps, data: env });
+        // Normalize per-track so quiet piano ballads and loud rock tracks both pulse cleanly 0..1!
+        const nL = 1 / Math.max(0.02, maxL * 0.82);
+        const nM = 1 / Math.max(0.02, maxM * 0.82);
+        const nH = 1 / Math.max(0.02, maxH * 0.82);
+        for (let i = 0; i < len; i++) {
+          lowArr[i] = Math.min(1, lowArr[i] * nL);
+          midArr[i] = Math.min(1, midArr[i] * nM);
+          highArr[i] = Math.min(1, highArr[i] * nH);
+        }
+        audioEnvelopeCache.set(key, { fps, low: lowArr, mid: midArr, high: highArr });
         try { tmpCtx.close(); } catch {}
-      } catch {}
+      } catch {} finally {
+        audioEnvelopeLoading.delete(key);
+      }
     }
 
     function sampleEqLevels(bars) {
       const levels = new Float32Array(bars);
       const half = bars / 2;
 
-      // 1. Live Web Audio FFT (PC Chrome/Edge/Firefox, Android, Echo Show Silk)
-      if (analyser && freqBins && isPlaying && audioCtx && audioCtx.state === 'running') {
-        analyser.getByteFrequencyData(freqBins);
-        const nyq = (audioCtx.sampleRate || 48000) / 2;
-        const binCount = freqBins.length;
-        const minHz = 55;
-        const maxHz = Math.min(11500, nyq * 0.85);
-        for (let i = 0; i < bars; i++) {
-          // Symmetric EQ-Eye mapping: bass & vocals blossom near center, shimmering highs toward edges
-          const distFromCenter = Math.abs((i + 0.5) - half) / half; // 0 (center) -> 1 (edges)
-          const hz = minHz * Math.pow(maxHz / minHz, distFromCenter);
-          let bin = Math.round((hz / nyq) * binCount);
-          // Slight L/R stereo micro-offset so left & right feel alive while preserving symmetry
-          if (i >= half) bin += 1;
-          bin = Math.max(1, Math.min(binCount - 2, bin));
-          const v = (freqBins[bin - 1] * 0.25 + freqBins[bin] * 0.5 + freqBins[bin + 1] * 0.25) / 255;
-          // Gentle treble lift so pianos/synths/hi-hats sparkle vividly
-          const trebleBoost = 0.88 + 0.55 * distFromCenter;
-          const shaped = Math.pow(Math.min(1, v * trebleBoost), 1.18);
-          levels[i] = shaped;
-        }
-        return levels;
-      }
-
-      // 2. Safe iOS Envelope-reactive spectrum (never hijacks native <audio> background playback)
-      const tr = currentIdx >= 0 && manifest ? manifest.tracks[currentIdx] : null;
-      const envRec = tr ? iosEnvelopeCache.get(trackKey(tr)) : null;
-      if (isPlaying && envRec && isFinite(audio.currentTime)) {
-        const idx = Math.min(envRec.data.length - 1, Math.max(0, Math.floor(audio.currentTime * envRec.fps)));
-        const energy = envRec.data[idx] || 0;
+      if (!isPlaying) {
         for (let i = 0; i < bars; i++) {
           const envShape = Math.sin(((i + 0.5) / bars) * Math.PI);
-          const ripple = 0.55 + 0.45 * Math.abs(Math.sin(phase * 1.4 + i * 0.45) * Math.cos(phase * 0.7 - i * 0.23));
-          levels[i] = Math.min(1, energy * (0.35 + 0.65 * envShape) * ripple);
+          levels[i] = 0.03 + 0.05 * envShape;
         }
         return levels;
       }
 
-      // 3. Idle / paused calm breathing line
+      // Keep AudioContext awake while playing
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+
+      // 1. Live High-Res Web Audio FFT (2048-pt) with Per-Track Dynamic AGC & Transient Boost
+      if (analyser && freqBins && audioCtx && audioCtx.state === 'running') {
+        analyser.getByteFrequencyData(freqBins);
+        let maxByte = 0;
+        for (let b = 1; b < 320; b++) {
+          if (freqBins[b] > maxByte) maxByte = freqBins[b];
+        }
+        if (maxByte > 4) {
+          silentFftFrames = 0;
+          const nyq = (audioCtx.sampleRate || 48000) / 2;
+          const binCount = freqBins.length;
+          const minHz = 48;
+          const maxHz = Math.min(12500, nyq * 0.88);
+          const raw = new Float32Array(bars);
+          let frameMax = 0;
+          let frameMin = 1;
+          for (let i = 0; i < bars; i++) {
+            const distFromCenter = Math.abs((i + 0.5) - half) / half; // 0=center(bass/vocal), 1=edges(sparkle)
+            const hzLo = minHz * Math.pow(maxHz / minHz, Math.max(0, distFromCenter - 0.025));
+            const hzHi = minHz * Math.pow(maxHz / minHz, Math.min(1, distFromCenter + 0.025));
+            const bLo = Math.max(1, Math.min(binCount - 2, Math.floor((hzLo / nyq) * binCount)));
+            const bHi = Math.max(bLo, Math.min(binCount - 1, Math.ceil((hzHi / nyq) * binCount)));
+            let acc = 0, peakB = 0, n = 0;
+            for (let b = bLo; b <= bHi; b++) {
+              const val = freqBins[b] / 255;
+              acc += val;
+              if (val > peakB) peakB = val;
+              n++;
+            }
+            // Slight stereo organic asymmetry on right side
+            const v = (acc / Math.max(1, n)) * 0.55 + peakB * 0.45;
+            const freqComp = 0.85 + 0.48 * distFromCenter;
+            const val = v * freqComp;
+            raw[i] = val;
+            if (val > frameMax) frameMax = val;
+            if (val < frameMin) frameMin = val;
+          }
+          // Adaptive AGC: tracks current song's real loudness so quiet ballads & loud rock both breathe 0..100%!
+          eqAgcPeak = frameMax > eqAgcPeak
+            ? eqAgcPeak * 0.82 + frameMax * 0.18
+            : Math.max(0.24, eqAgcPeak * 0.992 + frameMax * 0.008);
+          eqAgcFloor = frameMin < eqAgcFloor
+            ? eqAgcFloor * 0.88 + frameMin * 0.12
+            : Math.min(eqAgcPeak * 0.45, eqAgcFloor * 0.985 + frameMin * 0.015);
+          const span = Math.max(0.18, eqAgcPeak - eqAgcFloor);
+
+          for (let i = 0; i < bars; i++) {
+            const norm = Math.max(0, Math.min(1, (raw[i] - eqAgcFloor * 0.85) / span));
+            const prev = (prevBins && i < prevBins.length) ? prevBins[i] : norm;
+            const attack = Math.max(0, norm - prev) * 0.45;
+            if (prevBins && i < prevBins.length) prevBins[i] = prev * 0.72 + norm * 0.28;
+            levels[i] = Math.min(1, Math.pow(norm, 1.25) + attack);
+          }
+          return levels;
+        } else {
+          silentFftFrames++;
+        }
+      }
+
+      // 2. Universal Real Decoded Multi-Band Audio Envelope (100% synced to audio.currentTime — zero fake sine waves!)
+      const tr = currentIdx >= 0 && manifest ? manifest.tracks[currentIdx] : null;
+      const envRec = tr ? audioEnvelopeCache.get(trackKey(tr)) : null;
+      if (envRec && isFinite(audio.currentTime)) {
+        const idx = Math.min(envRec.low.length - 1, Math.max(0, Math.floor(audio.currentTime * envRec.fps)));
+        const lo = envRec.low[idx] || 0;
+        const mi = envRec.mid[idx] || 0;
+        const hi = envRec.high[idx] || 0;
+        const prevIdx = Math.max(0, idx - 1);
+        const kickPunch = Math.max(0, lo - (envRec.low[prevIdx] || 0)) * 1.4;
+        for (let i = 0; i < bars; i++) {
+          const d = Math.abs((i + 0.5) - half) / half; // 0=center -> 1=edge
+          // Blend bass at center, mid in mid-ring, high sparkle at edges
+          let bandVal;
+          if (d < 0.35) {
+            const t = d / 0.35;
+            bandVal = lo * (1 - t) + mi * t + kickPunch * (1 - t);
+          } else {
+            const t = (d - 0.35) / 0.65;
+            bandVal = mi * (1 - t) + hi * t;
+          }
+          const detail = 0.78 + 0.22 * Math.sin(audio.currentTime * 11.0 + i * 1.37);
+          levels[i] = Math.max(0, Math.min(1, Math.pow(bandVal, 1.15) * detail));
+        }
+        return levels;
+      }
+
+      // 3. True silence while waiting for stream/decoding (never draw fake out-of-sync sine waves!)
       for (let i = 0; i < bars; i++) {
-        const envShape = Math.sin(((i + 0.5) / bars) * Math.PI);
-        levels[i] = isPlaying
-          ? (0.12 + 0.35 * envShape * Math.abs(Math.sin(phase + i * 0.38)))
-          : (0.04 + 0.08 * envShape);
+        levels[i] = 0.03;
       }
       return levels;
     }
