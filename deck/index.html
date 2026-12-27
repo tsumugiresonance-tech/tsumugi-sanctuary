@@ -561,8 +561,8 @@
     }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-    /* Cover quick fullscreen button */
-    .fs-quick-btn {
+    /* Cover quick action buttons (PiP + Fullscreen) */
+    .fs-quick-btn, .pip-quick-btn {
       position: absolute;
       top: 10px;
       right: 10px;
@@ -579,7 +579,14 @@
       backdrop-filter: blur(10px);
       z-index: 4;
     }
-    .fs-quick-btn:hover { border-color: var(--cyan); color: var(--cyan); }
+    .pip-quick-btn { right: 50px; font-size: 15px; }
+    .fs-quick-btn:hover, .pip-quick-btn:hover { border-color: var(--cyan); color: var(--cyan); }
+    .pip-quick-btn.pip-on {
+      background: var(--grad);
+      color: #090b13;
+      border-color: transparent;
+      box-shadow: 0 0 14px rgba(138, 204, 232, 0.55);
+    }
     .chip-btn.sync-on {
       background: var(--grad);
       color: #090b13;
@@ -805,6 +812,7 @@
       </div>
       <div class="top-btns">
         <button class="chip-btn" id="btnHouseSync" title="全階Echo Show等で同じ曲・同じ箇所を同時再生">📻 同時再生</button>
+        <button class="chip-btn" id="btnPip" title="別タブ・他アプリの上にも常時前面表示できるワイプ小窓">🪟 ミニ小窓</button>
         <button class="chip-btn" id="btnTheater" title="楽曲カード＋イコライザーを全画面表示">⛶ 全画面</button>
         <button class="chip-btn" id="btnSync" title="最新プレイリストを確認">🔄 最新同期</button>
         <button class="chip-btn" id="btnGuide">📱 ホーム追加</button>
@@ -834,6 +842,7 @@
           <img id="stageCover" src="./icon-512.png" alt="Cover" />
           <div class="cover-grad"></div>
           <div class="badge-top" id="stageBadge">READY</div>
+          <button class="pip-quick-btn" id="btnCoverPip" title="ミニ小窓（常時前面ピクチャーインピクチャー）">🪟</button>
           <button class="fs-quick-btn" id="btnCoverFs" title="全画面シアター表示">⛶</button>
           <canvas class="eq-canvas" id="eqCanvas" width="420" height="58"></canvas>
         </div>
@@ -891,6 +900,7 @@
       <div class="th-pill" id="thPill">🎧 TSUMUGI // THEATER</div>
       <div class="th-top-actions">
         <button class="th-btn" id="thBtnSync">📻 家じゅう同時再生 OFF</button>
+        <button class="th-btn" id="thBtnPip">🪟 ミニ小窓</button>
         <button class="th-btn" id="thBtnFit">🖼 全面フィット</button>
         <button class="th-btn" id="thBtnClose">✕ 閉じる</button>
       </div>
@@ -1194,6 +1204,309 @@
       thBtnSync.classList.toggle('active', houseSyncOn);
       btnHouseSync.classList.toggle('sync-on', houseSyncOn);
       btnHouseSync.textContent = houseSyncOn ? '📻 同時再生中' : '📻 同時再生';
+      syncPipInfo();
+    }
+
+    // ---------- Picture-in-Picture Floating Mini Player (Document PiP + Video Canvas PiP Fallback) ----------
+    const btnPip = document.getElementById('btnPip');
+    const btnCoverPip = document.getElementById('btnCoverPip');
+    const thBtnPip = document.getElementById('thBtnPip');
+
+    let pipWindow = null;
+    let pipEls = null;
+    let pipRafId = 0;
+
+    let vPipCanvas = null;
+    let vPipCtx = null;
+    let vPipVideo = null;
+    let vPipImg = null;
+    let vPipImgSrc = '';
+    let vPipTimer = null;
+    let vPipActive = false;
+    let vPipSyncing = false;
+
+    function updatePipButtons() {
+      const active = Boolean(pipWindow || vPipActive);
+      btnPip.classList.toggle('sync-on', active);
+      btnPip.textContent = active ? '🪟 小窓 ON' : '🪟 ミニ小窓';
+      btnCoverPip.classList.toggle('pip-on', active);
+      thBtnPip.textContent = active ? '🪟 小窓 OFF' : '🪟 ミニ小窓';
+    }
+
+    function getCurrentTrackMeta() {
+      const tr = currentIdx >= 0 && manifest ? manifest.tracks[currentIdx] : (manifest && manifest.tracks[0]);
+      const title = tr ? tr.title : 'TSUMUGI // PRIVATE DECK';
+      const sub = tr ? `Track ${tr.num} · ${tr.chapter}` : 'Project RESONANCE';
+      const cov = (tr && coverUrlCache.get(trackKey(tr))) || stageCover.src || './icon-512.png';
+      return { tr, title, sub, cov };
+    }
+
+    function syncPipProgress() {
+      if (!pipEls || !audio.duration) return;
+      const pct = Math.min(100, Math.max(0, (audio.currentTime / audio.duration) * 100));
+      pipEls.progFill.style.width = `${pct}%`;
+      pipEls.time.textContent = `${fmtTime(audio.currentTime)} / ${fmtTime(audio.duration)}`;
+    }
+
+    function syncPipInfo() {
+      const { title, sub, cov } = getCurrentTrackMeta();
+      if (pipEls) {
+        pipEls.title.textContent = title;
+        pipEls.sub.textContent = sub;
+        if (pipEls.cover.getAttribute('data-src') !== cov) {
+          pipEls.cover.setAttribute('data-src', cov);
+          pipEls.cover.src = cov;
+        }
+        pipEls.play.textContent = isPlaying ? '⏸' : '▶';
+        pipEls.wrap.classList.toggle('paused', !isPlaying);
+        syncPipProgress();
+      }
+      if (vPipActive && cov !== vPipImgSrc) {
+        vPipImgSrc = cov;
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = () => { vPipImg = img; drawVideoPipFrame(); };
+        img.src = cov;
+      }
+      if (vPipActive && vPipVideo && !vPipSyncing) {
+        vPipSyncing = true;
+        if (isPlaying && vPipVideo.paused) vPipVideo.play().catch(() => {});
+        else if (!isPlaying && !vPipVideo.paused) vPipVideo.pause();
+        setTimeout(() => { vPipSyncing = false; }, 120);
+      }
+    }
+
+    function startDocPipLoop() {
+      if (!pipWindow || !pipEls) return;
+      const tick = () => {
+        if (!pipWindow || pipWindow.closed || !pipEls) return;
+        // Advance phase even if main tab is throttled in the background
+        if (document.hidden) phase += isPlaying ? 0.085 : 0.02;
+        renderEqOn(pipEls.eqCtx, pipEls.eqCanvas.width, pipEls.eqCanvas.height, 32, true);
+        pipRafId = pipWindow.requestAnimationFrame(tick);
+      };
+      pipRafId = pipWindow.requestAnimationFrame(tick);
+    }
+
+    async function openDocumentPip() {
+      const win = await window.documentPictureInPicture.requestWindow({ width: 384, height: 224 });
+      pipWindow = win;
+      win.document.title = 'TSUMUGI // MINI DECK';
+      const style = win.document.createElement('style');
+      style.textContent = `
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        html, body { width: 100%; height: 100%; overflow: hidden; background: #090b13; color: #f4f7ff; font-family: "Segoe UI", "Hiragino Sans", "Yu Gothic UI", sans-serif; user-select: none; }
+        .wrap { position: relative; width: 100%; height: 100%; overflow: hidden; }
+        .art { width: 100%; height: 100%; object-fit: cover; object-position: center 22%; display: block; transition: transform 0.35s ease; }
+        .grad { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(8,10,18,0.18) 0%, rgba(8,10,18,0.06) 35%, rgba(8,10,18,0.88) 100%); pointer-events: none; }
+        .eq { position: absolute; left: 8px; right: 8px; bottom: 44px; width: calc(100% - 16px); height: 42px; pointer-events: none; }
+        .meta { position: absolute; left: 10px; right: 10px; bottom: 10px; display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; pointer-events: none; }
+        .meta-l { min-width: 0; flex: 1; }
+        .title { font-size: 13px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 2px 8px rgba(0,0,0,0.85); }
+        .sub { font-size: 10px; color: #8ACCE8; font-weight: 700; letter-spacing: 0.04em; text-shadow: 0 1px 6px rgba(0,0,0,0.9); }
+        .time { font-size: 10px; color: rgba(244,247,255,0.82); font-variant-numeric: tabular-nums; flex-shrink: 0; text-shadow: 0 1px 6px rgba(0,0,0,0.9); }
+        .prog-bg { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: rgba(255,255,255,0.18); }
+        .prog-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #8ACCE8, #9FA8E2, #FFA590, #FFD479); transition: width 0.25s linear; }
+        .ctrl { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 14px; background: rgba(7,10,20,0.34); opacity: 0; transition: opacity 0.2s ease; }
+        .wrap:hover .ctrl, .wrap.paused .ctrl { opacity: 1; }
+        .b { width: 38px; height: 38px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.28); background: rgba(9,11,19,0.72); color: #fff; font-size: 15px; display: grid; place-items: center; cursor: pointer; backdrop-filter: blur(8px); transition: transform 0.12s ease, border-color 0.15s ease; }
+        .b:hover { transform: scale(1.08); border-color: #8ACCE8; }
+        .b-play { width: 48px; height: 48px; font-size: 19px; background: linear-gradient(135deg, #8ACCE8, #9FA8E2, #FFA590); color: #090b13; border: none; font-weight: 900; box-shadow: 0 4px 18px rgba(138,204,232,0.5); }
+      `;
+      win.document.head.appendChild(style);
+      win.document.body.innerHTML = `
+        <div class="wrap" id="pWrap">
+          <img class="art" id="pCover" src="" alt="Cover" />
+          <div class="grad"></div>
+          <canvas class="eq" id="pEq" width="360" height="44"></canvas>
+          <div class="ctrl">
+            <button class="b" id="pPrev" title="前の曲">⏮</button>
+            <button class="b b-play" id="pPlay" title="再生 / 一時停止">▶</button>
+            <button class="b" id="pNext" title="次の曲">⏭</button>
+          </div>
+          <div class="meta">
+            <div class="meta-l">
+              <div class="title" id="pTitle">TSUMUGI</div>
+              <div class="sub" id="pSub">Project RESONANCE</div>
+            </div>
+            <div class="time" id="pTime">0:00 / 0:00</div>
+          </div>
+          <div class="prog-bg"><div class="prog-fill" id="pProg"></div></div>
+        </div>
+      `;
+      const eqCanvas = win.document.getElementById('pEq');
+      pipEls = {
+        wrap: win.document.getElementById('pWrap'),
+        cover: win.document.getElementById('pCover'),
+        eqCanvas,
+        eqCtx: eqCanvas.getContext('2d'),
+        title: win.document.getElementById('pTitle'),
+        sub: win.document.getElementById('pSub'),
+        time: win.document.getElementById('pTime'),
+        progFill: win.document.getElementById('pProg'),
+        prev: win.document.getElementById('pPrev'),
+        play: win.document.getElementById('pPlay'),
+        next: win.document.getElementById('pNext'),
+      };
+      pipEls.play.addEventListener('click', () => {
+        if (currentIdx === -1) { houseSyncOn ? alignToHouseSync(true) : playIndex(0); }
+        else if (audio.paused) { houseSyncOn ? alignToHouseSync(true) : audio.play(); }
+        else audio.pause();
+      });
+      pipEls.prev.addEventListener('click', () => {
+        if (houseSyncOn) return;
+        if (audio.currentTime > 3) { audio.currentTime = 0; syncMediaPosition(); }
+        else nextTrack(-1);
+      });
+      pipEls.next.addEventListener('click', () => {
+        if (houseSyncOn) return;
+        nextTrack(1);
+      });
+      win.addEventListener('pagehide', () => {
+        if (pipRafId) { try { win.cancelAnimationFrame(pipRafId); } catch {} pipRafId = 0; }
+        pipWindow = null;
+        pipEls = null;
+        updatePipButtons();
+      });
+      syncPipInfo();
+      updatePipButtons();
+      startDocPipLoop();
+      showToast('🪟 ミニ小窓を開いたわ！他のタブやアプリの上にも常時前面表示できるよ！');
+    }
+
+    function drawVideoPipFrame() {
+      if (!vPipCtx || !vPipCanvas) return;
+      const w = vPipCanvas.width, h = vPipCanvas.height;
+      const ctx = vPipCtx;
+      ctx.fillStyle = '#090b13';
+      ctx.fillRect(0, 0, w, h);
+
+      if (vPipImg && vPipImg.naturalWidth) {
+        const iw = vPipImg.naturalWidth, ih = vPipImg.naturalHeight;
+        const scale = Math.max(w / iw, h / ih);
+        const dw = iw * scale, dh = ih * scale;
+        const dx = (w - dw) / 2;
+        const dy = (h - dh) * 0.22;
+        ctx.drawImage(vPipImg, dx, dy, dw, dh);
+      }
+
+      const g = ctx.createLinearGradient(0, h * 0.35, 0, h);
+      g.addColorStop(0, 'rgba(9,11,19,0)');
+      g.addColorStop(1, 'rgba(9,11,19,0.9)');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, w, h);
+
+      // Draw EQ-Eye bars
+      const bars = 32;
+      const eqH = 54, eqY = h - 108, padX = 16;
+      const step = (w - padX * 2) / bars;
+      const bg = ctx.createLinearGradient(padX, 0, w - padX, 0);
+      bg.addColorStop(0.0, '#8ACCE8');
+      bg.addColorStop(0.35, '#9FA8E2');
+      bg.addColorStop(0.7, '#FFA590');
+      bg.addColorStop(1.0, '#FFD479');
+      ctx.save();
+      ctx.fillStyle = bg;
+      ctx.globalAlpha = isPlaying ? 0.92 : 0.35;
+      for (let i = 0; i < bars; i++) {
+        const env = Math.sin(((i + 0.5) / bars) * Math.PI);
+        const wave = Math.abs(Math.sin(phase + i * 0.38) * Math.cos(phase * 0.65 - i * 0.19) + 0.35 * Math.sin(phase * 1.35 - i * 0.55)) / 1.35;
+        const bh = isPlaying ? Math.max(5, wave * (eqH - 8) * (0.38 + 0.62 * env)) : (5 + env * 7);
+        ctx.fillRect(padX + i * step + 2, eqY + eqH - bh, Math.max(3, step - 5), bh);
+      }
+      ctx.restore();
+
+      const { title, sub } = getCurrentTrackMeta();
+      ctx.fillStyle = '#f4f7ff';
+      ctx.font = 'bold 22px "Segoe UI", "Hiragino Sans", sans-serif';
+      ctx.fillText(title.slice(0, 34), 18, h - 26);
+      ctx.fillStyle = '#8ACCE8';
+      ctx.font = 'bold 14px "Segoe UI", "Hiragino Sans", sans-serif';
+      ctx.fillText(sub, 18, h - 52);
+
+      // Progress bar
+      const pct = audio.duration ? Math.min(1, Math.max(0, audio.currentTime / audio.duration)) : 0;
+      ctx.fillStyle = 'rgba(255,255,255,0.22)';
+      ctx.fillRect(0, h - 6, w, 6);
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, h - 6, w * pct, 6);
+    }
+
+    async function openVideoCanvasPip() {
+      if (!document.pictureInPictureEnabled) {
+        showToast('このブラウザはピクチャーインピクチャーに対応していないみたい…PCのChrome/Edgeで試してね！');
+        return;
+      }
+      if (!vPipCanvas) {
+        vPipCanvas = document.createElement('canvas');
+        vPipCanvas.width = 640;
+        vPipCanvas.height = 360;
+        vPipCtx = vPipCanvas.getContext('2d');
+        vPipVideo = document.createElement('video');
+        vPipVideo.muted = true;
+        vPipVideo.playsInline = true;
+        vPipVideo.style.cssText = 'position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;bottom:0;right:0;';
+        document.body.appendChild(vPipVideo);
+        vPipVideo.addEventListener('play', () => {
+          if (vPipSyncing) return;
+          if (currentIdx === -1) playIndex(0);
+          else if (audio.paused) audio.play().catch(() => {});
+        });
+        vPipVideo.addEventListener('pause', () => {
+          if (vPipSyncing) return;
+          if (!audio.paused) audio.pause();
+        });
+        vPipVideo.addEventListener('leavepictureinpicture', () => {
+          vPipActive = false;
+          clearInterval(vPipTimer);
+          vPipTimer = null;
+          updatePipButtons();
+        });
+      }
+      vPipActive = true;
+      vPipImgSrc = '';
+      syncPipInfo();
+      drawVideoPipFrame();
+      if (!vPipVideo.srcObject) {
+        vPipVideo.srcObject = vPipCanvas.captureStream(20);
+      }
+      vPipSyncing = true;
+      await vPipVideo.play();
+      await vPipVideo.requestPictureInPicture();
+      setTimeout(() => { vPipSyncing = false; }, 150);
+      clearInterval(vPipTimer);
+      vPipTimer = setInterval(() => {
+        if (!vPipActive) return;
+        if (document.hidden) phase += isPlaying ? 0.12 : 0.03;
+        drawVideoPipFrame();
+      }, 50);
+      updatePipButtons();
+      showToast('🪟 ミニ小窓（動画PiP）を開いたわ！他のタブの上でも常時前面表示できるよ！');
+    }
+
+    async function togglePip() {
+      try {
+        if (pipWindow && !pipWindow.closed) {
+          pipWindow.close();
+          return;
+        }
+        if (vPipActive && document.pictureInPictureElement) {
+          await document.exitPictureInPicture();
+          return;
+        }
+        if (theaterOpen) closeTheater();
+        if ('documentPictureInPicture' in window) {
+          await openDocumentPip();
+        } else {
+          await openVideoCanvasPip();
+        }
+      } catch (e) {
+        // Fallback to Video Canvas PiP if Document PiP was blocked/unsupported
+        if (!vPipActive && document.pictureInPictureEnabled) {
+          try { await openVideoCanvasPip(); return; } catch {}
+        }
+        showToast(`ミニ小窓を開けなかったわ: ${e.message || e}`);
+      }
     }
 
     function wakeTheaterHud() {
@@ -1738,6 +2051,7 @@
       durTimeEl.textContent = fmtTime(audio.duration);
       thTime.textContent = `${fmtTime(audio.currentTime)} / ${fmtTime(audio.duration)}`;
       thProgFill.style.width = `${Math.min(100, Math.max(0, pct))}%`;
+      syncPipProgress();
     });
     audio.addEventListener('loadedmetadata', () => {
       durTimeEl.textContent = fmtTime(audio.duration);
@@ -1814,6 +2128,9 @@
     btnCacheAll.addEventListener('click', cacheAllTracks);
     btnSync.addEventListener('click', syncLatestPlaylist);
     btnHouseSync.addEventListener('click', toggleHouseSync);
+    btnPip.addEventListener('click', togglePip);
+    btnCoverPip.addEventListener('click', (e) => { e.stopPropagation(); togglePip(); });
+    thBtnPip.addEventListener('click', (e) => { e.stopPropagation(); togglePip(); });
     btnTheater.addEventListener('click', openTheater);
     btnCoverFs.addEventListener('click', (e) => { e.stopPropagation(); openTheater(); });
     coverBox.addEventListener('click', () => openTheater());
