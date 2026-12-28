@@ -717,11 +717,139 @@
       width: 100%;
       height: 100%;
       object-fit: contain;
-      transition: opacity 0.45s ease;
+      transition: opacity 0.45s ease, filter 0.45s ease, transform 0.55s ease;
       filter: drop-shadow(0 18px 48px rgba(0, 0, 0, 0.7));
     }
     .theater.fit-cover .th-art {
       object-fit: cover;
+    }
+    .theater.lyrics-full .th-art {
+      filter: blur(18px) brightness(0.36) saturate(1.25);
+      transform: scale(1.06);
+    }
+    /* Theater Lyrics Overlay & Fullscreen Focus */
+    .th-lyrics-stage {
+      position: relative;
+      z-index: 9;
+      flex: 1 1 auto;
+      min-height: 0;
+      display: none;
+      align-items: center;
+      justify-content: flex-end;
+      padding: 6px 26px;
+      pointer-events: none;
+    }
+    .theater.lyrics-overlay .th-lyrics-stage,
+    .theater.lyrics-full .th-lyrics-stage {
+      display: flex;
+    }
+    .theater.lyrics-full .th-lyrics-stage {
+      justify-content: center;
+      padding: 8px 24px;
+    }
+    .th-lyrics-panel {
+      pointer-events: auto;
+      width: min(440px, 46vw);
+      max-height: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      border-radius: 20px;
+      background: rgba(8, 11, 22, 0.44);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.42);
+      overflow: hidden;
+      transition: width 0.35s ease, background 0.35s ease, border-color 0.35s ease;
+    }
+    .theater.lyrics-full .th-lyrics-panel {
+      width: min(860px, 94vw);
+      background: rgba(8, 11, 22, 0.28);
+      border-color: rgba(138, 204, 232, 0.22);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      box-shadow: none;
+    }
+    .th-lyrics-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 11.5px;
+      color: var(--cyan);
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      flex-shrink: 0;
+      transition: opacity 0.35s ease;
+    }
+    .theater.hud-idle .th-lyrics-bar {
+      opacity: 0.22;
+    }
+    .th-lyrics-bar:hover { opacity: 1 !important; }
+    .th-lyrics-mini-btns {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .th-mini-chip {
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(9, 11, 19, 0.55);
+      color: var(--text);
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .th-mini-chip.on {
+      background: rgba(138, 204, 232, 0.24);
+      border-color: var(--cyan);
+      color: #fff;
+    }
+    .th-lyrics-scroll {
+      flex: 1 1 auto;
+      overflow-y: auto;
+      padding: 20px 22px 36px;
+      font-size: clamp(14px, 1.45vw, 17px);
+      line-height: 1.95;
+      color: rgba(248, 251, 255, 0.96);
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.92), 0 0 22px rgba(6, 10, 22, 0.85);
+      user-select: text;
+      -webkit-user-select: text;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(138, 204, 232, 0.38) transparent;
+      -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 7%, #000 92%, transparent 100%);
+      mask-image: linear-gradient(180deg, transparent 0%, #000 7%, #000 92%, transparent 100%);
+    }
+    .theater.lyrics-full .th-lyrics-scroll {
+      text-align: center;
+      font-size: clamp(17px, 2.35vw, 25px);
+      line-height: 2.08;
+      padding: 28px 28px 48px;
+    }
+    .th-lyrics-scroll .lyric-sec {
+      margin: 14px 0 5px;
+      font-size: 11px;
+      background: rgba(138, 204, 232, 0.2);
+      border-color: rgba(138, 204, 232, 0.38);
+      text-shadow: none;
+    }
+    .theater.lyrics-full .th-lyrics-scroll .lyric-sec {
+      font-size: 12px;
+      margin: 20px 0 8px;
+    }
+    .theater.lyrics-full .th-eq-canvas {
+      height: clamp(46px, 10vh, 84px);
+    }
+    @media (max-width: 760px) {
+      .th-lyrics-stage { justify-content: center; padding: 6px 12px; }
+      .th-lyrics-panel { width: 100%; }
+      .th-lyrics-scroll { padding: 14px 16px 28px; font-size: 14px; }
+      .theater.lyrics-full .th-lyrics-scroll { font-size: 17px; }
     }
     .th-vignette {
       position: absolute;
@@ -1011,7 +1139,7 @@
         </div>
 
         <div class="mini-row">
-          <span id="cacheModeHint">⌨ Space再生 · ←→±5秒 · ↑↓音量 · F全画面</span>
+          <span id="cacheModeHint">⌨ Space再生 · ←→±5秒 · ↑↓音量 · F全画面 · T歌詞</span>
           <button class="chip-btn" id="btnSpeed">1.0x</button>
         </div>
       </section>
@@ -1020,6 +1148,7 @@
         <div class="lyrics-head">
           <div class="lyrics-title">📝 リリック <small id="lyricsTrackName">—</small></div>
           <div class="lyrics-actions">
+            <button class="chip-btn" id="btnLyricsFs" title="リリックを全画面で表示">⛶ 全画面</button>
             <button class="chip-btn" id="btnLyricsSize" title="歌詞の文字サイズ切替">A+</button>
             <button class="chip-btn" id="btnLyricsToggle" title="リリック欄を開閉">折りたたむ</button>
           </div>
@@ -1053,10 +1182,24 @@
     <div class="th-top" id="thTop">
       <div class="th-pill" id="thPill">🎧 TSUMUGI // THEATER</div>
       <div class="th-top-actions">
+        <button class="th-btn" id="thBtnLyrics" title="全画面リリック切替 (Tキー): 透過 → 全画面歌詞 → OFF">📝 歌詞: 透過</button>
         <button class="th-btn" id="thBtnSync">📻 家じゅう同時再生 OFF</button>
         <button class="th-btn" id="thBtnPip">🪟 ミニ小窓</button>
         <button class="th-btn" id="thBtnFit">🖼 全面フィット</button>
         <button class="th-btn" id="thBtnClose">✕ 閉じる</button>
+      </div>
+    </div>
+
+    <div class="th-lyrics-stage" id="thLyricsStage">
+      <div class="th-lyrics-panel" id="thLyricsPanel">
+        <div class="th-lyrics-bar">
+          <span id="thLyricsLabel">📝 LYRICS</span>
+          <div class="th-lyrics-mini-btns">
+            <button class="th-mini-chip on" id="thBtnAutoScroll" title="再生に合わせて自動でゆるやかにスクロール">📜 自動追従 ON</button>
+            <button class="th-mini-chip" id="thBtnLyricsMode" title="透過オーバーレイ / 全画面リリック切替">⛶ 拡大</button>
+          </div>
+        </div>
+        <div class="th-lyrics-scroll" id="thLyricsScroll"></div>
       </div>
     </div>
 
@@ -1243,8 +1386,15 @@
     const lyricsCard = document.getElementById('lyricsCard');
     const lyricsTrackName = document.getElementById('lyricsTrackName');
     const lyricsBody = document.getElementById('lyricsBody');
+    const btnLyricsFs = document.getElementById('btnLyricsFs');
     const btnLyricsSize = document.getElementById('btnLyricsSize');
     const btnLyricsToggle = document.getElementById('btnLyricsToggle');
+    const thBtnLyrics = document.getElementById('thBtnLyrics');
+    const thLyricsPanel = document.getElementById('thLyricsPanel');
+    const thLyricsLabel = document.getElementById('thLyricsLabel');
+    const thLyricsScroll = document.getElementById('thLyricsScroll');
+    const thBtnAutoScroll = document.getElementById('thBtnAutoScroll');
+    const thBtnLyricsMode = document.getElementById('thBtnLyricsMode');
     const toastEl = document.getElementById('toast');
     const audio = document.getElementById('audioEl');
     const eqCanvas = document.getElementById('eqCanvas');
@@ -1355,19 +1505,14 @@
       }
     });
 
-    function renderLyrics(tr) {
-      if (!lyricsBody) return;
-      if (!tr) {
-        lyricsTrackName.textContent = '—';
-        lyricsBody.innerHTML = '<div class="lyric-empty">曲を選ぶと、ここに歌詞が表示されるわよ 🎧</div>';
-        return;
-      }
-      lyricsTrackName.textContent = tr.title || '';
-      const raw = (tr.lyrics || '').trim();
-      if (!raw) {
-        lyricsBody.innerHTML = '<div class="lyric-empty">この曲の歌詞データはまだ登録されていないみたい…（🔄 最新同期を押してみてね！）</div>';
-        return;
-      }
+    const LS_TH_LYRICS = 'tsumugi_th_lyrics_mode_v1';
+    let theaterLyricsMode = localStorage.getItem(LS_TH_LYRICS) || 'overlay'; // 'off' | 'overlay' | 'full'
+    if (!['off', 'overlay', 'full'].includes(theaterLyricsMode)) theaterLyricsMode = 'overlay';
+    let thLyricsAutoScroll = true;
+    let thLyricsUserTouching = false;
+    let thLyricsScrollTimer = null;
+
+    function buildLyricsFragment(raw) {
       const frag = document.createDocumentFragment();
       const lines = raw.split(/\r?\n/);
       for (const line of lines) {
@@ -1388,11 +1533,90 @@
           frag.appendChild(span);
         }
       }
-      lyricsBody.innerHTML = '';
-      lyricsBody.appendChild(frag);
-      lyricsBody.scrollTop = 0;
+      return frag;
     }
 
+    function applyTheaterLyricsMode(mode, save = true) {
+      theaterLyricsMode = mode;
+      if (save) {
+        try { localStorage.setItem(LS_TH_LYRICS, mode); } catch {}
+      }
+      theaterEl.classList.remove('lyrics-overlay', 'lyrics-full');
+      if (mode === 'overlay') {
+        theaterEl.classList.add('lyrics-overlay');
+        thBtnLyrics.textContent = '📝 歌詞: 透過';
+        thBtnLyrics.classList.add('active');
+        thBtnLyricsMode.textContent = '⛶ リリック全画面';
+        thLyricsLabel.textContent = '📝 LYRICS · 透過';
+      } else if (mode === 'full') {
+        theaterEl.classList.add('lyrics-full');
+        thBtnLyrics.textContent = '📝 歌詞: 全画面';
+        thBtnLyrics.classList.add('active');
+        thBtnLyricsMode.textContent = '🖼 透過に戻す';
+        thLyricsLabel.textContent = '📝 LYRICS · FULLSCREEN';
+      } else {
+        thBtnLyrics.textContent = '📝 歌詞: OFF';
+        thBtnLyrics.classList.remove('active');
+      }
+    }
+
+    function cycleTheaterLyricsMode() {
+      const next = theaterLyricsMode === 'off' ? 'overlay' : (theaterLyricsMode === 'overlay' ? 'full' : 'off');
+      applyTheaterLyricsMode(next, true);
+      showToast(next === 'overlay' ? '📝 全画面リリック：透過オーバーレイ ON' : (next === 'full' ? '📝 全画面リリック：全画面フォーカス ON' : '📝 全画面リリック OFF'));
+      wakeTheaterHud();
+    }
+
+    function updateAutoScrollBtn() {
+      thBtnAutoScroll.textContent = thLyricsAutoScroll ? '📜 自動追従 ON' : '📜 自動追従 OFF';
+      thBtnAutoScroll.classList.toggle('on', thLyricsAutoScroll);
+    }
+
+    function syncTheaterLyricsScroll() {
+      if (!theaterOpen || theaterLyricsMode === 'off' || !thLyricsAutoScroll || thLyricsUserTouching) return;
+      if (!audio.duration || !isFinite(audio.duration) || !thLyricsScroll) return;
+      const maxScroll = thLyricsScroll.scrollHeight - thLyricsScroll.clientHeight;
+      if (maxScroll <= 10) return;
+      // Gentle lead/trail margin so intro doesn't rush and outro lands smoothly on the last line
+      const ratio = Math.max(0, Math.min(1, (audio.currentTime / audio.duration - 0.05) / 0.88));
+      const targetTop = ratio * maxScroll;
+      if (Math.abs(thLyricsScroll.scrollTop - targetTop) > 3) {
+        thLyricsScroll.scrollTop += (targetTop - thLyricsScroll.scrollTop) * 0.16;
+      }
+    }
+
+    function renderLyrics(tr) {
+      if (!lyricsBody) return;
+      if (!tr) {
+        lyricsTrackName.textContent = '—';
+        const emptyHtml = '<div class="lyric-empty">曲を選ぶと、ここに歌詞が表示されるわよ 🎧</div>';
+        lyricsBody.innerHTML = emptyHtml;
+        if (thLyricsScroll) thLyricsScroll.innerHTML = emptyHtml;
+        return;
+      }
+      lyricsTrackName.textContent = tr.title || '';
+      const raw = (tr.lyrics || '').trim();
+      if (!raw) {
+        const noHtml = '<div class="lyric-empty">この曲の歌詞データはまだ登録されていないみたい…（🔄 最新同期を押してみてね！）</div>';
+        lyricsBody.innerHTML = noHtml;
+        if (thLyricsScroll) thLyricsScroll.innerHTML = noHtml;
+        return;
+      }
+      lyricsBody.innerHTML = '';
+      lyricsBody.appendChild(buildLyricsFragment(raw));
+      lyricsBody.scrollTop = 0;
+
+      if (thLyricsScroll) {
+        thLyricsScroll.innerHTML = '';
+        thLyricsScroll.appendChild(buildLyricsFragment(raw));
+        thLyricsScroll.scrollTop = 0;
+      }
+    }
+
+    btnLyricsFs.addEventListener('click', () => {
+      applyTheaterLyricsMode('full', true);
+      openTheater();
+    });
     btnLyricsToggle.addEventListener('click', () => {
       const collapsed = lyricsCard.classList.toggle('collapsed');
       btnLyricsToggle.textContent = collapsed ? '開く' : '折りたたむ';
@@ -1401,6 +1625,35 @@
       const lg = lyricsBody.classList.toggle('large');
       btnLyricsSize.textContent = lg ? 'A-' : 'A+';
     });
+    thBtnLyrics.addEventListener('click', (e) => {
+      e.stopPropagation();
+      cycleTheaterLyricsMode();
+    });
+    thBtnLyricsMode.addEventListener('click', (e) => {
+      e.stopPropagation();
+      applyTheaterLyricsMode(theaterLyricsMode === 'full' ? 'overlay' : 'full', true);
+      wakeTheaterHud();
+    });
+    thBtnAutoScroll.addEventListener('click', (e) => {
+      e.stopPropagation();
+      thLyricsAutoScroll = !thLyricsAutoScroll;
+      thLyricsUserTouching = false;
+      updateAutoScrollBtn();
+      wakeTheaterHud();
+    });
+    thLyricsPanel.addEventListener('click', (e) => e.stopPropagation());
+    thLyricsScroll.addEventListener('wheel', () => {
+      thLyricsUserTouching = true;
+      clearTimeout(thLyricsScrollTimer);
+      thLyricsScrollTimer = setTimeout(() => { thLyricsUserTouching = false; }, 6000);
+    }, { passive: true });
+    thLyricsScroll.addEventListener('touchstart', () => {
+      thLyricsUserTouching = true;
+      clearTimeout(thLyricsScrollTimer);
+      thLyricsScrollTimer = setTimeout(() => { thLyricsUserTouching = false; }, 6000);
+    }, { passive: true });
+    applyTheaterLyricsMode(theaterLyricsMode, false);
+    updateAutoScrollBtn();
 
     function syncTheaterInfo() {
       const tr = currentIdx >= 0 && manifest ? manifest.tracks[currentIdx] : (manifest && manifest.tracks[0]);
@@ -2448,11 +2701,22 @@
         if (theaterOpen) closeTheater(); else openTheater();
         return;
       }
+      if ((key === 't' || key === 'T' || key === 'c' || key === 'C') && !inPip) {
+        e.preventDefault();
+        if (!theaterOpen) {
+          applyTheaterLyricsMode('overlay', true);
+          openTheater();
+        } else {
+          cycleTheaterLyricsMode();
+        }
+        return;
+      }
     }
 
     audio.addEventListener('timeupdate', () => {
       if (seeking || !audio.duration) return;
       updateAllSeekBars();
+      syncTheaterLyricsScroll();
     });
     audio.addEventListener('loadedmetadata', () => {
       durTimeEl.textContent = fmtTime(audio.duration);
