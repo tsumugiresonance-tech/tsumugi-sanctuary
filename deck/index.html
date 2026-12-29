@@ -188,8 +188,19 @@
     .fs-quick-btn:hover, .pip-quick-btn:hover { border-color: var(--cyan); color: var(--cyan); }
     .pip-quick-btn.pip-on { background: var(--grad); color: #090b13; border-color: transparent; }
     .eq-canvas { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 58px; pointer-events: none; }
-    .now-title { font-size: 19px; font-weight: 700; line-height: 1.28; }
+    .now-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+    .now-title { font-size: 19px; font-weight: 700; line-height: 1.28; min-width: 0; }
     .now-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .fav-stage-btn {
+      appearance: none; border: 1px solid var(--border); background: rgba(255, 255, 255, 0.05);
+      color: var(--muted); width: 34px; height: 34px; border-radius: 50%; flex-shrink: 0;
+      display: grid; place-items: center; font-size: 16px; cursor: pointer; transition: all 0.16s ease;
+    }
+    .fav-stage-btn:hover { border-color: rgba(255, 212, 121, 0.55); color: var(--gold); }
+    .fav-stage-btn.on {
+      color: var(--gold); background: rgba(255, 212, 121, 0.16); border-color: rgba(255, 212, 121, 0.5);
+      box-shadow: 0 0 14px rgba(255, 212, 121, 0.25);
+    }
 
     /* Seek */
     .seek {
@@ -263,18 +274,30 @@
       background: var(--surface); border: 1px solid var(--border); border-radius: 24px;
       padding: 16px; backdrop-filter: blur(22px); display: flex; flex-direction: column; gap: 10px;
     }
-    .plist-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .plist-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
     .plist-title { font-size: 14px; font-weight: 700; }
+    .plist-tools { display: flex; align-items: center; gap: 7px; }
+    .fav-filter-btn.on {
+      background: rgba(255, 212, 121, 0.2); border-color: rgba(255, 212, 121, 0.55); color: var(--gold); font-weight: 700;
+    }
     .search {
       background: rgba(255, 255, 255, 0.06); border: 1px solid var(--border); color: var(--text);
-      padding: 6px 12px; border-radius: 999px; font-size: 12px; outline: none; width: 155px;
+      padding: 6px 12px; border-radius: 999px; font-size: 12px; outline: none; width: 148px;
     }
     .rows { display: flex; flex-direction: column; gap: 6px; }
     .row {
-      display: grid; grid-template-columns: 26px 48px 1fr auto; align-items: center; gap: 10px;
+      display: grid; grid-template-columns: 24px 48px 1fr 28px auto; align-items: center; gap: 9px;
       padding: 8px 10px; border-radius: 13px; background: rgba(255, 255, 255, 0.03);
       border: 1px solid transparent; cursor: pointer;
     }
+    .fav-row-btn {
+      appearance: none; border: none; background: transparent; color: rgba(152, 164, 196, 0.45);
+      width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center;
+      font-size: 15px; cursor: pointer; transition: transform 0.14s ease, color 0.14s ease;
+    }
+    .fav-row-btn:hover { color: var(--gold); transform: scale(1.15); }
+    .fav-row-btn.on { color: var(--gold); }
+    .plist-empty { text-align: center; padding: 28px 12px; font-size: 13px; color: var(--muted); }
     .row.active {
       background: linear-gradient(90deg, rgba(138, 204, 232, 0.2), rgba(159, 168, 226, 0.12));
       border-color: var(--border-glow);
@@ -506,7 +529,10 @@
           </div>
 
           <div>
-            <div class="now-title" id="stageTitle">曲を選んで再生</div>
+            <div class="now-head">
+              <div class="now-title" id="stageTitle">曲を選んで再生</div>
+              <button class="fav-stage-btn" id="btnStageFav" title="お気に入り登録">☆</button>
+            </div>
             <div class="now-sub" id="stageSub">紡 — Project RESONANCE</div>
           </div>
 
@@ -549,7 +575,10 @@
       <section class="plist">
         <div class="plist-head">
           <div class="plist-title" id="plistTitle">紡 プレイリスト</div>
-          <input type="search" class="search" id="searchInput" placeholder="曲名で検索..." />
+          <div class="plist-tools">
+            <button class="chip-btn fav-filter-btn" id="btnFavFilter" title="お気に入りのみ表示">★ お気に入り</button>
+            <input type="search" class="search" id="searchInput" placeholder="曲名で検索..." />
+          </div>
         </div>
         <div class="rows" id="rows"></div>
       </section>
@@ -716,6 +745,8 @@
     // ---------- Elements & State ----------
     const LS_PASS = 'tsumugi_deck_pass_v1';
     const LS_TH_LYRICS = 'tsumugi_th_lyrics_mode_v1';
+    const LS_STATE = 'tsumugi_deck_state_v1';
+    const LS_FAVS = 'tsumugi_deck_favs_v1';
 
     const lockScreen = document.getElementById('lockScreen');
     const lockBox = document.getElementById('lockBox');
@@ -746,6 +777,8 @@
     const stageBadge = document.getElementById('stageBadge');
     const stageTitle = document.getElementById('stageTitle');
     const stageSub = document.getElementById('stageSub');
+    const btnStageFav = document.getElementById('btnStageFav');
+    const btnFavFilter = document.getElementById('btnFavFilter');
     const seekBar = document.getElementById('seekBar');
     const curTimeEl = document.getElementById('curTime');
     const durTimeEl = document.getElementById('durTime');
@@ -808,6 +841,14 @@
     let isPlaying = false;
     let shuffleOn = false;
     let repeatMode = 'all';
+    let favOnly = false;
+    let favSet = new Set();
+    let userVolume = 1.0;
+    let currentTrackGain = 1.0;
+    let pendingResumeIdx = 0;
+    let pendingResumeSec = 0;
+    let lastSaveStateMs = 0;
+    let stateRestored = false;
     let seeking = false;
     let busyCaching = false;
     let playSeq = 0;
@@ -846,6 +887,85 @@
     function trackKey(tr) {
       return tr.id || tr.num;
     }
+
+    function loadFavs() {
+      try {
+        const arr = JSON.parse(localStorage.getItem(LS_FAVS) || '[]');
+        if (Array.isArray(arr)) favSet = new Set(arr.map(String));
+      } catch {}
+    }
+
+    function saveFavs() {
+      try { localStorage.setItem(LS_FAVS, JSON.stringify([...favSet])); } catch {}
+    }
+
+    function loadSavedState() {
+      try { return JSON.parse(localStorage.getItem(LS_STATE) || 'null'); } catch { return null; }
+    }
+
+    function savePlayerState(force = false) {
+      const now = Date.now();
+      if (!force && now - lastSaveStateMs < 2800) return;
+      lastSaveStateMs = now;
+      const tr = currentIdx >= 0 && manifest ? manifest.tracks[currentIdx] : (manifest && manifest.tracks[pendingResumeIdx]);
+      const tSec = currentIdx >= 0 ? (audio.currentTime || 0) : pendingResumeSec;
+      const obj = {
+        trackId: tr ? trackKey(tr) : '',
+        time: isFinite(tSec) ? Math.floor(tSec) : 0,
+        volume: Math.round(userVolume * 100) / 100,
+        muted: Boolean(audio.muted),
+        shuffle: Boolean(shuffleOn),
+        repeat: repeatMode,
+        favOnly: Boolean(favOnly),
+      };
+      try { localStorage.setItem(LS_STATE, JSON.stringify(obj)); } catch {}
+    }
+
+    function updateFavFilterBtn() {
+      const cnt = manifest ? manifest.tracks.filter(tr => favSet.has(trackKey(tr))).length : favSet.size;
+      btnFavFilter.classList.toggle('on', favOnly);
+      btnFavFilter.textContent = cnt > 0 ? `★ お気に入り (${cnt})` : '★ お気に入り';
+    }
+
+    function updateStageFavBtn() {
+      const tr = currentIdx >= 0 && manifest ? manifest.tracks[currentIdx] : (manifest && manifest.tracks[pendingResumeIdx]);
+      const isFav = Boolean(tr && favSet.has(trackKey(tr)));
+      btnStageFav.classList.toggle('on', isFav);
+      btnStageFav.textContent = isFav ? '★' : '☆';
+    }
+
+    function toggleFavorite(tr) {
+      if (!tr) return;
+      const k = trackKey(tr);
+      if (favSet.has(k)) {
+        favSet.delete(k);
+        showToast(`☆ お気に入り解除: ${tr.title}`);
+      } else {
+        favSet.add(k);
+        showToast(`★ お気に入り登録: ${tr.title}`);
+      }
+      saveFavs();
+      updateFavFilterBtn();
+      updateStageFavBtn();
+      renderList();
+    }
+
+    function applyOutputGain() {
+      const g = (typeof currentTrackGain === 'number' && isFinite(currentTrackGain) && currentTrackGain > 0)
+        ? currentTrackGain : 1.0;
+      if (gainNode && audioCtx) {
+        audio.volume = Math.max(0, Math.min(1, userVolume));
+        try {
+          gainNode.gain.setTargetAtTime(g, audioCtx.currentTime, 0.035);
+        } catch {
+          gainNode.gain.value = g;
+        }
+      } else {
+        audio.volume = Math.max(0, Math.min(1, userVolume * Math.min(1, g)));
+      }
+    }
+
+    loadFavs();
 
     function updateNetBadge() {
       netBadge.textContent = navigator.onLine ? 'HOME PLAYER · ONLINE' : 'OFFLINE · 0GB DATA';
@@ -1013,7 +1133,7 @@
 
     // ---------- Theater & PiP ----------
     function syncTheaterInfo() {
-      const tr = currentIdx >= 0 && manifest ? manifest.tracks[currentIdx] : (manifest && manifest.tracks[0]);
+      const tr = currentIdx >= 0 && manifest ? manifest.tracks[currentIdx] : (manifest && (manifest.tracks[pendingResumeIdx] || manifest.tracks[0]));
       if (tr) {
         thTitle.textContent = tr.title;
         thSub.textContent = `Track ${tr.num} · ${tr.chapter} — 紡 (Tsumugi)`;
@@ -1082,7 +1202,7 @@
     }
 
     function getCurrentTrackMeta() {
-      const tr = currentIdx >= 0 && manifest ? manifest.tracks[currentIdx] : (manifest && manifest.tracks[0]);
+      const tr = currentIdx >= 0 && manifest ? manifest.tracks[currentIdx] : (manifest && (manifest.tracks[pendingResumeIdx] || manifest.tracks[0]));
       const title = tr ? tr.title : 'TSUMUGI // HOME DECK';
       const sub = tr ? `Track ${tr.num} · ${tr.chapter}` : 'Project RESONANCE';
       const cov = (tr && coverUrlCache.get(trackKey(tr))) || stageCover.src || './icon-512.png';
@@ -1540,6 +1660,33 @@
       const freshKeys = await dbGetAllKeys();
       cachedAudioIds = new Set(freshKeys.filter(k => String(k).startsWith('audio_')).map(k => String(k).slice(6)));
       plistTitle.textContent = `紡 プレイリスト (全${manifest.tracks.length}曲)`;
+      if (!stateRestored) {
+        stateRestored = true;
+        const st = loadSavedState();
+        if (st) {
+          if (typeof st.volume === 'number' && isFinite(st.volume)) userVolume = Math.max(0, Math.min(1, st.volume));
+          audio.muted = Boolean(st.muted);
+          shuffleOn = Boolean(st.shuffle);
+          btnShuffle.classList.toggle('active', shuffleOn);
+          if (['all', 'one', 'off'].includes(st.repeat)) {
+            repeatMode = st.repeat;
+            btnRepeat.textContent = repeatMode === 'one' ? '🔂' : '🔁';
+            btnRepeat.classList.toggle('active', repeatMode !== 'off');
+          }
+          favOnly = Boolean(st.favOnly);
+          if (st.trackId) {
+            const foundIdx = manifest.tracks.findIndex(tr => trackKey(tr) === st.trackId);
+            if (foundIdx >= 0) {
+              pendingResumeIdx = foundIdx;
+              const maxDur = manifest.tracks[foundIdx].durationSec || 0;
+              const rawT = Math.max(0, Number(st.time) || 0);
+              pendingResumeSec = (maxDur > 10 && rawT < maxDur - 5) ? rawT : 0;
+            }
+          }
+        }
+        applyOutputGain();
+      }
+      updateFavFilterBtn();
       updateOfflineBanner();
       renderList();
 
@@ -1548,7 +1695,8 @@
         getCoverUrl(tr).then((url) => {
           const img = document.querySelector(`[data-cov="${k}"]`);
           if (img) img.src = url;
-          if (currentIdx >= 0 && manifest.tracks[currentIdx] && trackKey(manifest.tracks[currentIdx]) === k) {
+          const activeIdx = currentIdx >= 0 ? currentIdx : pendingResumeIdx;
+          if (manifest.tracks[activeIdx] && trackKey(manifest.tracks[activeIdx]) === k) {
             stageCover.src = url;
             ambientImg.style.backgroundImage = `url('${url}')`;
             syncTheaterInfo();
@@ -1557,26 +1705,44 @@
       }
 
       if (manifest.tracks.length && currentIdx === -1) {
-        const first = manifest.tracks[0];
-        stageTitle.textContent = first.title;
-        stageSub.textContent = `Track ${first.num} · ${first.chapter}`;
-        renderLyrics(first);
-        const cov = await getCoverUrl(first);
+        const initTr = manifest.tracks[pendingResumeIdx] || manifest.tracks[0];
+        stageTitle.textContent = initTr.title;
+        stageSub.textContent = `Track ${initTr.num} · ${initTr.chapter}`;
+        stageBadge.textContent = pendingResumeSec > 3
+          ? `RESUME ${fmtTime(pendingResumeSec)}`
+          : `${initTr.chapter} // READY`;
+        if (pendingResumeSec > 0 && initTr.durationSec > 0) {
+          const pct = Math.min(100, (pendingResumeSec / initTr.durationSec) * 100);
+          seekBar.value = Math.round(pct * 10);
+          thSeekBar.value = Math.round(pct * 10);
+          thProgFill.style.width = `${pct}%`;
+          curTimeEl.textContent = fmtTime(pendingResumeSec);
+          durTimeEl.textContent = initTr.duration || fmtTime(initTr.durationSec);
+          thTime.textContent = `${fmtTime(pendingResumeSec)} / ${initTr.duration || fmtTime(initTr.durationSec)}`;
+        }
+        renderLyrics(initTr);
+        updateStageFavBtn();
+        const cov = await getCoverUrl(initTr);
         stageCover.src = cov;
         ambientImg.style.backgroundImage = `url('${cov}')`;
         syncTheaterInfo();
       } else if (currentIdx >= 0 && manifest.tracks[currentIdx]) {
         renderLyrics(manifest.tracks[currentIdx]);
+        updateStageFavBtn();
       }
     }
 
     function renderList() {
       const q = searchInput.value.trim().toLowerCase();
       rowsEl.innerHTML = '';
+      let shown = 0;
       manifest.tracks.forEach((tr, idx) => {
-        if (q && !tr.title.toLowerCase().includes(q) && !(tr.chapter || '').toLowerCase().includes(q)) return;
         const k = trackKey(tr);
+        if (favOnly && !favSet.has(k)) return;
+        if (q && !tr.title.toLowerCase().includes(q) && !(tr.chapter || '').toLowerCase().includes(q)) return;
+        shown++;
         const isOff = cachedAudioIds.has(k);
+        const isFav = favSet.has(k);
         const row = document.createElement('div');
         row.className = 'row' + (idx === currentIdx ? ' active' : '');
         const covSrc = coverUrlCache.get(k) || './icon-192.png';
@@ -1590,11 +1756,19 @@
               ${isOff ? '<span class="tag-off">✓ 保存済</span>' : '<span class="tag-net">未保存</span>'}
             </div>
           </div>
+          <button class="fav-row-btn${isFav ? ' on' : ''}" title="お気に入り">${isFav ? '★' : '☆'}</button>
           <div class="r-dur">${tr.duration}</div>
         `;
-        row.addEventListener('click', () => playIndex(idx));
+        row.querySelector('.fav-row-btn').addEventListener('click', (e) => {
+          e.stopPropagation();
+          toggleFavorite(tr);
+        });
+        row.addEventListener('click', () => playIndex(idx, 0));
         rowsEl.appendChild(row);
       });
+      if (shown === 0) {
+        rowsEl.innerHTML = `<div class="plist-empty">${favOnly ? 'まだ★お気に入り曲が登録されていないよ（曲の横の ☆ をタップしてね）' : '該当する曲が見つからなかったよ'}</div>`;
+      }
     }
 
     function syncMediaPosition() {
@@ -1611,15 +1785,19 @@
       }
     }
 
-    async function playIndex(idx) {
+    async function playIndex(idx, startSec = 0) {
       const tr = manifest.tracks[idx];
       if (!tr) return;
       const mySeq = ++playSeq;
       currentIdx = idx;
+      pendingResumeIdx = idx;
+      pendingResumeSec = 0;
+      currentTrackGain = (typeof tr.gain === 'number' && isFinite(tr.gain) && tr.gain > 0) ? tr.gain : 1.0;
       resetEqDynamics();
       stageTitle.textContent = tr.title;
       stageSub.textContent = `Track ${tr.num} · ${tr.chapter}`;
       renderLyrics(tr);
+      updateStageFavBtn();
       stageBadge.textContent = cachedAudioIds.has(trackKey(tr)) ? `${tr.chapter} // OFFLINE` : 'LOADING...';
       renderList();
 
@@ -1640,13 +1818,27 @@
         audio.load();
 
         ensureAudioAnalyser();
+        applyOutputGain();
+        if (startSec > 1) {
+          const applyStartSeek = () => {
+            if (mySeq !== playSeq) return;
+            if (isFinite(audio.duration) && audio.duration > startSec + 2) {
+              try { audio.currentTime = startSec; } catch {}
+            }
+          };
+          audio.addEventListener('loadedmetadata', applyStartSeek, { once: true });
+        }
         await audio.play();
         if (mySeq !== playSeq) return;
+        if (startSec > 1 && isFinite(audio.duration) && audio.duration > startSec + 2 && Math.abs((audio.currentTime || 0) - startSec) > 1.5) {
+          try { audio.currentTime = startSec; } catch {}
+        }
 
         buildAudioEnvelope(blob, trackKey(tr));
         requestWakeLock();
         stageBadge.textContent = `${tr.chapter} // PLAYING`;
         document.title = `${tr.title} — TSUMUGI`;
+        savePlayerState(true);
 
         if ('mediaSession' in navigator) {
           navigator.mediaSession.metadata = new MediaMetadata({
@@ -1668,18 +1860,22 @@
 
     function nextTrack(dir = 1) {
       if (!manifest || !manifest.tracks.length) return;
-      const pool = navigator.onLine
+      let pool = navigator.onLine
         ? manifest.tracks.map((_, i) => i)
         : manifest.tracks.map((tr, i) => (cachedAudioIds.has(trackKey(tr)) ? i : -1)).filter(i => i !== -1);
       if (!pool.length) { showToast('オフライン保存済みの曲がないよ'); return; }
+      if (favOnly) {
+        const favPool = pool.filter(i => favSet.has(trackKey(manifest.tracks[i])));
+        if (favPool.length) pool = favPool;
+      }
       if (shuffleOn && pool.length > 1) {
         const cands = pool.filter(i => i !== currentIdx);
-        playIndex(cands[Math.floor(Math.random() * cands.length)]);
+        playIndex(cands[Math.floor(Math.random() * cands.length)], 0);
         return;
       }
       const p = pool.indexOf(currentIdx);
       const nextP = p === -1 ? 0 : (p + dir + pool.length) % pool.length;
-      playIndex(pool[nextP]);
+      playIndex(pool[nextP], 0);
     }
 
     function updateAllSeekBars() {
@@ -1698,7 +1894,7 @@
     }
 
     function togglePlayPause() {
-      if (currentIdx === -1) { playIndex(0); return; }
+      if (currentIdx === -1) { playIndex(pendingResumeIdx, pendingResumeSec); return; }
       if (audio.paused) audio.play().catch(() => {});
       else audio.pause();
     }
@@ -1716,8 +1912,10 @@
 
     function adjustVolume(delta, fromPip = false) {
       audio.muted = false;
-      audio.volume = Math.max(0, Math.min(1, Math.round((audio.volume + delta) * 20) / 20));
-      const pct = Math.round(audio.volume * 100);
+      userVolume = Math.max(0, Math.min(1, Math.round((userVolume + delta) * 20) / 20));
+      applyOutputGain();
+      savePlayerState(true);
+      const pct = Math.round(userVolume * 100);
       const msg = pct === 0 ? '🔇 音量 0%' : `🔊 音量 ${pct}%`;
       if (fromPip) showPipToast(msg); else showToast(msg);
       if (theaterOpen) wakeTheaterHud();
@@ -1770,7 +1968,8 @@
       if (key === 'm' || key === 'M') {
         e.preventDefault();
         audio.muted = !audio.muted;
-        const msg = audio.muted ? '🔇 ミュート' : `🔊 音量 ${Math.round(audio.volume * 100)}%`;
+        savePlayerState(true);
+        const msg = audio.muted ? '🔇 ミュート' : `🔊 音量 ${Math.round(userVolume * 100)}%`;
         if (inPip) showPipToast(msg); else showToast(msg);
         if (theaterOpen) wakeTheaterHud();
         return;
@@ -1797,13 +1996,19 @@
     audio.addEventListener('pause', () => {
       isPlaying = false;
       btnPlay.textContent = '▶';
+      savePlayerState(true);
       syncMediaPosition();
       syncTheaterInfo();
       theaterEl.classList.remove('hud-idle');
       if (!theaterOpen) releaseWakeLock();
       renderList();
     });
-    audio.addEventListener('timeupdate', () => { if (!seeking && audio.duration) updateAllSeekBars(); });
+    audio.addEventListener('timeupdate', () => {
+      if (!seeking && audio.duration) {
+        updateAllSeekBars();
+        savePlayerState(false);
+      }
+    });
     audio.addEventListener('loadedmetadata', () => {
       durTimeEl.textContent = fmtTime(audio.duration);
       thTime.textContent = `${fmtTime(audio.currentTime)} / ${fmtTime(audio.duration)}`;
@@ -1812,8 +2017,10 @@
     audio.addEventListener('seeked', () => {
       smoothAudioTime = audio.currentTime || 0;
       smoothAudioClockReady = true;
+      savePlayerState(true);
       syncMediaPosition();
     });
+    window.addEventListener('pagehide', () => savePlayerState(true));
     audio.addEventListener('ended', () => {
       if (repeatMode === 'one') { audio.currentTime = 0; audio.play(); }
       else if (repeatMode === 'all') nextTrack(1);
@@ -1833,12 +2040,25 @@
     btnShuffle.addEventListener('click', () => {
       shuffleOn = !shuffleOn;
       btnShuffle.classList.toggle('active', shuffleOn);
+      savePlayerState(true);
       showToast(shuffleOn ? '🔀 シャッフル ON' : '🔀 シャッフル OFF');
     });
     btnRepeat.addEventListener('click', () => {
       if (repeatMode === 'all') { repeatMode = 'one'; btnRepeat.textContent = '🔂'; btnRepeat.classList.add('active'); showToast('🔂 1曲リピート'); }
       else if (repeatMode === 'one') { repeatMode = 'off'; btnRepeat.textContent = '🔁'; btnRepeat.classList.remove('active'); showToast('🔁 リピート OFF'); }
       else { repeatMode = 'all'; btnRepeat.textContent = '🔁'; btnRepeat.classList.add('active'); showToast('🔁 全曲リピート'); }
+      savePlayerState(true);
+    });
+    btnStageFav.addEventListener('click', () => {
+      const tr = currentIdx >= 0 && manifest ? manifest.tracks[currentIdx] : (manifest && manifest.tracks[pendingResumeIdx]);
+      toggleFavorite(tr);
+    });
+    btnFavFilter.addEventListener('click', () => {
+      favOnly = !favOnly;
+      updateFavFilterBtn();
+      savePlayerState(true);
+      renderList();
+      showToast(favOnly ? '★ お気に入り曲のみ表示' : '全曲表示に戻したよ');
     });
     seekBar.addEventListener('input', () => {
       seeking = true;
@@ -1931,9 +2151,31 @@
       thBtnFit.textContent = theaterFitCover ? '🖼 全体表示' : '🖼 全面フィット';
       wakeTheaterHud();
     });
+    let thSwipeStart = null;
     theaterEl.addEventListener('click', wakeTheaterHud);
     theaterEl.addEventListener('mousemove', wakeTheaterHud);
-    theaterEl.addEventListener('touchstart', wakeTheaterHud, { passive: true });
+    theaterEl.addEventListener('touchstart', (e) => {
+      wakeTheaterHud();
+      if (!e.touches || e.touches.length !== 1) { thSwipeStart = null; return; }
+      const tgt = e.target;
+      if (tgt && tgt.closest && tgt.closest('#thSeekWrap, #thLyricsPanel, button, input')) {
+        thSwipeStart = null;
+        return;
+      }
+      thSwipeStart = { x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now() };
+    }, { passive: true });
+    theaterEl.addEventListener('touchend', (e) => {
+      if (!thSwipeStart || !e.changedTouches || !e.changedTouches.length) return;
+      const dx = e.changedTouches[0].clientX - thSwipeStart.x;
+      const dy = e.changedTouches[0].clientY - thSwipeStart.y;
+      const dt = Date.now() - thSwipeStart.t;
+      thSwipeStart = null;
+      if (dt < 650 && Math.abs(dx) >= 60 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+        if (dx < 0) { nextTrack(1); showToast('⏭ 次の曲へ'); }
+        else { nextTrack(-1); showToast('⏮ 前の曲へ'); }
+        wakeTheaterHud();
+      }
+    }, { passive: true });
     document.addEventListener('keydown', (e) => handlePlayerKeydown(e, false));
 
     btnClearCache.addEventListener('click', async () => {
@@ -1956,7 +2198,7 @@
     // Bluetooth / Lock-Screen Media Session
     if ('mediaSession' in navigator) {
       const s = (a, fn) => { try { navigator.mediaSession.setActionHandler(a, fn); } catch {} };
-      s('play', () => { if (currentIdx === -1) playIndex(0); else audio.play(); });
+      s('play', () => { if (currentIdx === -1) playIndex(pendingResumeIdx, pendingResumeSec); else audio.play(); });
       s('pause', () => audio.pause());
       s('stop', () => { audio.pause(); audio.currentTime = 0; syncMediaPosition(); });
       s('previoustrack', () => { if (audio.currentTime > 3) { audio.currentTime = 0; syncMediaPosition(); } else nextTrack(-1); });
@@ -1970,6 +2212,7 @@
     const isIOS = /iP(hone|ad|od)/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
     let audioCtx = null;
     let analyser = null;
+    let gainNode = null;
     let mediaSource = null;
     let freqBins = null;
     let prevBins = null;
@@ -1992,13 +2235,16 @@
       try {
         if (!audioCtx) {
           audioCtx = new AC();
+          gainNode = audioCtx.createGain();
+          gainNode.gain.value = currentTrackGain || 1.0;
           analyser = audioCtx.createAnalyser();
           analyser.fftSize = 2048;
           analyser.smoothingTimeConstant = 0.62;
           analyser.minDecibels = -92;
           analyser.maxDecibels = -10;
           mediaSource = audioCtx.createMediaElementSource(audio);
-          mediaSource.connect(analyser);
+          mediaSource.connect(gainNode);
+          gainNode.connect(analyser);
           analyser.connect(audioCtx.destination);
           freqBins = new Uint8Array(analyser.frequencyBinCount);
           prevBins = new Float32Array(64);
@@ -2006,6 +2252,7 @@
         if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
       } catch {
         analyserFailed = true;
+        gainNode = null;
       }
     }
 
