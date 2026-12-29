@@ -1,4 +1,4 @@
-const CACHE_NAME = 'tsumugi-deck-shell-v16';
+const CACHE_NAME = 'tsumugi-deck-shell-v17';
 const SHELL_ASSETS = [
   './',
   './manifest.webmanifest',
@@ -61,6 +61,11 @@ self.addEventListener('fetch', (event) => {
         })
         .catch(() => caches.match('./'))
     );
+    return;
+  }
+
+  // Bypass SW completely for live clock calibration probes (?clk=...)
+  if (url.searchParams.has('clk')) {
     return;
   }
 

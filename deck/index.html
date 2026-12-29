@@ -1775,6 +1775,8 @@
     // Tiny valid silent WAV to unlock HTML5 Audio synchronously inside user gesture on Silk/Safari
     const SILENT_WAV = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
 
+    const RADIO_EPOCH_MS = Date.UTC(2026, 0, 1, 0, 0, 0);
+
     function unlockAudioGesture() {
       if (audioUnlocked) return;
       try {
@@ -1782,7 +1784,10 @@
           audio.src = SILENT_WAV;
           const p = audio.play();
           if (p && p.then) {
-            p.then(() => { audio.pause(); audioUnlocked = true; }).catch(() => {});
+            p.then(() => {
+              if (audio.src === SILENT_WAV) audio.pause();
+              audioUnlocked = true;
+            }).catch(() => {});
           }
         } else {
           audioUnlocked = true;
@@ -1794,24 +1799,43 @@
       return Date.now() + serverClockOffsetMs;
     }
 
-    async function calibrateServerClock() {
+    async function calibrateServerClockAndManifest() {
       try {
         const t0 = Date.now();
-        const r = await fetch(`./vault/meta.json?clk=${t0}`, { method: 'HEAD', cache: 'no-store' });
+        const nonce = `${t0}_${Math.random().toString(36).slice(2, 8)}`;
+        const r = await fetch(`./vault/meta.json?clk=${nonce}`, { method: 'GET', cache: 'no-store' });
         const t1 = Date.now();
         const dateHdr = r.headers.get('Date');
         if (dateHdr) {
           const srvMs = Date.parse(dateHdr);
           if (isFinite(srvMs)) {
-            const rtt = t1 - t0;
+            const rtt = Math.min(2000, Math.max(0, t1 - t0));
             serverClockOffsetMs = (srvMs + rtt / 2) - t1;
+          }
+        }
+        // Ensure both devices always run on the exact same latest playlist version!
+        if (r.ok) {
+          const latestMeta = await r.json();
+          if (latestMeta && latestMeta.version && manifest && latestMeta.version !== manifest.version && aesKey) {
+            const mRes = await fetch(`./vault/manifest.enc?v=${encodeURIComponent(latestMeta.version)}&t=${t0}`, { cache: 'no-store' });
+            if (mRes.ok) {
+              const plain = await decryptBuffer(aesKey, await mRes.arrayBuffer());
+              const nextManifest = JSON.parse(new TextDecoder().decode(plain));
+              await dbPut('__meta__', { json: latestMeta });
+              await dbPut('__manifest__', { json: nextManifest, version: latestMeta.version });
+              vaultMeta = latestMeta;
+              manifest = nextManifest;
+              plistTitle.textContent = t('plistTitle', manifest.tracks.length);
+              updateOfflineBanner();
+              renderList();
+            }
           }
         }
       } catch {}
     }
 
     function parseDurationSec(tr) {
-      if (tr && typeof tr.durationSec === 'number' && tr.durationSec > 1) return tr.durationSec;
+      if (tr && typeof tr.durationSec === 'number' && tr.durationSec > 1) return Math.round(tr.durationSec);
       const s = String((tr && tr.duration) || '');
       const m = s.match(/^(\d+):(\d{2})$/);
       if (m) return parseInt(m[1], 10) * 60 + parseInt(m[2], 10);
@@ -1823,15 +1847,16 @@
       const durs = manifest.tracks.map(parseDurationSec);
       const total = durs.reduce((a, b) => a + b, 0);
       if (total <= 0) return null;
-      const nowSec = (syncedNowMs() / 1000) % total;
+      const elapsedSec = (syncedNowMs() - RADIO_EPOCH_MS) / 1000;
+      const nowSec = ((elapsedSec % total) + total) % total;
       let acc = 0;
       for (let i = 0; i < durs.length; i++) {
         if (nowSec < acc + durs[i] || i === durs.length - 1) {
-          return { idx: i, offset: Math.max(0, Math.min(durs[i] - 0.5, nowSec - acc)), total };
+          return { idx: i, offset: Math.max(0, Math.min(durs[i] - 0.5, nowSec - acc)), total, count: durs.length };
         }
         acc += durs[i];
       }
-      return { idx: 0, offset: 0, total };
+      return { idx: 0, offset: 0, total, count: durs.length };
     }
 
     async function requestWakeLock() {
@@ -2571,7 +2596,7 @@
         audio.playbackRate = 1.0;
         btnSpeed.textContent = '1.0x';
         syncTheaterInfo();
-        await calibrateServerClock();
+        await calibrateServerClockAndManifest();
         const target = computeHouseSyncTarget();
         const tr = target && manifest ? manifest.tracks[target.idx] : null;
         showToast(tr
@@ -2580,7 +2605,7 @@
         await alignToHouseSync(true);
         houseSyncTimer = setInterval(() => {
           if (houseSyncOn && isPlaying) alignToHouseSync(false);
-        }, 8000);
+        }, 5000);
       } else {
         syncTheaterInfo();
         showToast(t('radioOffToast'));
@@ -2970,10 +2995,11 @@
               }
             }
           };
-          // Apply immediately if ready, plus on loadedmetadata/canplay and a 450ms settle check
+          // Apply immediately if ready, plus on loadedmetadata/canplay/playing and a 450ms settle check
           seekToLive();
           audio.addEventListener('loadedmetadata', seekToLive, { once: true });
           audio.addEventListener('canplay', seekToLive, { once: true });
+          audio.addEventListener('playing', seekToLive, { once: true });
           setTimeout(seekToLive, 450);
           setTimeout(seekToLive, 1200);
         }
