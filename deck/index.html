@@ -10,7 +10,7 @@
   <meta name="apple-mobile-web-app-title" content="TSUMUGI" />
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
-  <title>TSUMUGI // PRIVATE DECK</title>
+  <title>TSUMUGI // SECRET DECK</title>
   <style>
     :root {
       --bg: #090b13;
@@ -76,17 +76,100 @@
     }
     .lock-screen.hidden { display: none; }
     .lock-box {
+      position: relative;
       width: 100%;
-      max-width: 390px;
+      max-width: 420px;
       background: var(--surface-hi);
       border: 1px solid var(--border);
       border-radius: 26px;
-      padding: 28px 24px;
+      padding: 28px 24px 22px;
       text-align: center;
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 14px;
       box-shadow: 0 24px 64px rgba(0, 0, 0, 0.6);
+    }
+    .lock-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: -2px;
+    }
+    .lock-back {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--muted);
+      text-decoration: none;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.04);
+    }
+    .lock-back:hover { color: var(--text); border-color: var(--border-glow); }
+    .lock-badge {
+      display: inline-block;
+      margin: -4px auto 0;
+      padding: 3px 11px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      color: var(--gold);
+      background: rgba(255, 212, 121, 0.12);
+      border: 1px solid rgba(255, 212, 121, 0.34);
+    }
+    .lock-footer-box {
+      margin-top: 2px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      text-align: left;
+    }
+    .lock-hint-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--cyan);
+    }
+    .lock-hint-text {
+      font-size: 11.5px;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+    .lock-sub-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(255, 212, 121, 0.16), rgba(255, 165, 144, 0.16));
+      border: 1px solid rgba(255, 212, 121, 0.38);
+      color: #ffe8ad;
+      font-size: 12px;
+      font-weight: 700;
+      text-decoration: none;
+      transition: transform 0.15s ease, border-color 0.2s ease;
+    }
+    .lock-sub-btn:hover { transform: translateY(-1px); border-color: var(--gold); }
+    .deck-footnote {
+      text-align: center;
+      font-size: 11px;
+      color: rgba(152, 164, 196, 0.72);
+      padding: 4px 10px 8px;
+      line-height: 1.5;
+    }
+    .chip-link {
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
     }
     .lock-icon {
       width: 72px;
@@ -681,7 +764,7 @@
       box-shadow: 0 0 18px rgba(138, 204, 232, 0.45);
     }
 
-    /* Theater Fullscreen Showcase Overlay (Optimized for Echo Show / Tablet / Phone) */
+    /* Theater Fullscreen Showcase Overlay (Optimized for Desktop / Tablet / Phone / Smart Display) */
     .theater {
       position: fixed;
       inset: 0;
@@ -1055,19 +1138,33 @@
   <!-- Passcode Lock Screen -->
   <div class="lock-screen" id="lockScreen">
     <div class="lock-box" id="lockBox">
-      <img class="lock-icon" src="./icon-192.png" alt="TSUMUGI" />
-      <div class="lock-title">TSUMUGI // PRIVATE DECK</div>
-      <div class="lock-sub">
-        AES-256-GCM 暗号化ロック中。<br />
-        合言葉を入力すると、全曲オフライン保存対応プレイヤーが開くわよ！
+      <div class="lock-top-row">
+        <a class="lock-back" id="lockBackLink" href="../">← Sanctuary</a>
+        <button class="chip-btn" id="btnLockLang" type="button">🌐 EN / 日本語</button>
       </div>
-      <input type="password" class="pass-input" id="passInput" placeholder="合言葉を入力" autocomplete="current-password" />
+      <img class="lock-icon" src="./icon-192.png" alt="TSUMUGI" />
+      <div class="lock-title">TSUMUGI // SECRET DECK</div>
+      <div class="lock-badge" id="lockBadge">SUBSCRIBER-ONLY MUSIC ROOM</div>
+      <div class="lock-sub" id="lockSub">
+        A secret listening room tucked deep inside the Sanctuary.<br />
+        Enter the Access Key to unlock every released &amp; unreleased song.
+      </div>
+      <input type="password" class="pass-input" id="passInput" placeholder="Enter Access Key" autocomplete="current-password" />
       <label class="remember-row">
         <input type="checkbox" id="rememberChk" checked />
-        この端末にログイン状態を記憶する
+        <span id="rememberLabel">Remember on this device</span>
       </label>
-      <button class="unlock-btn" id="unlockBtn">🔓 ロック解除</button>
+      <button class="unlock-btn" id="unlockBtn">🔓 Unlock Secret Deck</button>
       <div class="lock-err" id="lockErr"></div>
+      <div class="lock-footer-box">
+        <div class="lock-hint-title" id="lockHintTitle">🔑 Where is the Access Key?</div>
+        <div class="lock-hint-text" id="lockHintText">
+          Shared inside DeviantArt Subscriptions &amp; our Subscriber-only Discord room. New songs arrive whenever Tsumugi records them — at her own cozy pace!
+        </div>
+        <a class="lock-sub-btn" id="lockSubBtn" href="https://www.deviantart.com/komorebigirls/subscriptions" target="_blank" rel="noopener">
+          👑 Get Access Key on DeviantArt ↗
+        </a>
+      </div>
     </div>
   </div>
 
@@ -1077,33 +1174,35 @@
       <div class="brand">
         <div class="brand-dot">🎧</div>
         <div>
-          <div class="brand-name">TSUMUGI DECK</div>
-          <div class="brand-tag" id="netBadge">OFFLINE READY</div>
+          <div class="brand-name">TSUMUGI // SECRET DECK</div>
+          <div class="brand-tag" id="netBadge">SUBSCRIBER EXCLUSIVE · OFFLINE READY</div>
         </div>
       </div>
       <div class="top-btns">
-        <button class="chip-btn" id="btnHouseSync" title="全階Echo Show等で同じ曲・同じ箇所を同時再生">📻 同時再生</button>
-        <button class="chip-btn" id="btnPip" title="別タブ・他アプリの上にも常時前面表示できるワイプ小窓">🪟 ミニ小窓</button>
-        <button class="chip-btn" id="btnTheater" title="楽曲カード＋イコライザーを全画面表示">⛶ 全画面</button>
-        <button class="chip-btn" id="btnSync" title="最新プレイリストを確認">🔄 最新同期</button>
-        <button class="chip-btn" id="btnGuide">📱 ホーム追加</button>
-        <button class="chip-btn" id="btnLock">🔒 ロック</button>
+        <a class="chip-btn chip-link" id="btnBackSanctuary" href="../">← Sanctuary</a>
+        <button class="chip-btn" id="btnLang" title="Switch Language (EN / 日本語)">🌐 EN / 日本語</button>
+        <button class="chip-btn" id="btnHouseSync" title="24/7 Synchronized Observer Radio">📻 Live Radio</button>
+        <button class="chip-btn" id="btnPip" title="Floating Mini Player">🪟 Mini Player</button>
+        <button class="chip-btn" id="btnTheater" title="Fullscreen Theater Mode">⛶ Theater</button>
+        <button class="chip-btn" id="btnSync" title="Refresh Latest Playlist">🔄 Sync</button>
+        <button class="chip-btn" id="btnGuide">📱 App Guide</button>
+        <button class="chip-btn" id="btnLock">🔒 Lock</button>
       </div>
     </header>
 
     <section class="offline-card">
       <div class="offline-row">
         <div class="offline-info" id="offlineStatus">
-          オフライン保存: <strong>0 / 16 曲</strong>（Wi-Fiで1回保存すれば外出先ギガ消費 0GB！）
+          Offline Save: <strong>0 / 26 tracks</strong> (Save once on Wi-Fi for 0GB mobile listening!)
         </div>
         <div class="offline-actions">
-          <button class="dl-btn" id="btnCacheAll">📥 全曲をオフライン保存</button>
-          <button class="chip-btn" id="btnClearCache" title="端末のキャッシュを削除">🗑 削除</button>
+          <button class="dl-btn" id="btnCacheAll">📥 Save All Offline</button>
+          <button class="chip-btn" id="btnClearCache" title="Clear local offline cache">🗑 Clear</button>
         </div>
       </div>
       <div class="prog-wrap" id="progWrap">
         <div class="prog-bar-bg"><div class="prog-bar-fill" id="progFill"></div></div>
-        <div class="prog-text" id="progText">準備中...</div>
+        <div class="prog-text" id="progText">Preparing...</div>
       </div>
     </section>
 
@@ -1114,13 +1213,13 @@
           <img id="stageCover" src="./icon-512.png" alt="Cover" />
           <div class="cover-grad"></div>
           <div class="badge-top" id="stageBadge">READY</div>
-          <button class="pip-quick-btn" id="btnCoverPip" title="ミニ小窓（常時前面ピクチャーインピクチャー）">🪟</button>
-          <button class="fs-quick-btn" id="btnCoverFs" title="全画面シアター表示">⛶</button>
+          <button class="pip-quick-btn" id="btnCoverPip" title="Floating Mini Player (Picture-in-Picture)">🪟</button>
+          <button class="fs-quick-btn" id="btnCoverFs" title="Fullscreen Theater">⛶</button>
           <canvas class="eq-canvas" id="eqCanvas" width="420" height="58"></canvas>
         </div>
 
         <div>
-          <div class="now-title" id="stageTitle">曲を選んで再生してね</div>
+          <div class="now-title" id="stageTitle">Pick a song to start listening</div>
           <div class="now-sub" id="stageSub">TSUMUGI — Project RESONANCE</div>
         </div>
 
@@ -1133,44 +1232,48 @@
         </div>
 
         <div class="controls">
-          <button class="c-btn" id="btnShuffle" title="シャッフル">🔀</button>
-          <button class="c-btn" id="btnBack10" title="10秒戻す">↺</button>
-          <button class="c-btn" id="btnPrev" title="前の曲">⏮</button>
-          <button class="c-btn c-play" id="btnPlay" title="再生 / 一時停止">▶</button>
-          <button class="c-btn" id="btnNext" title="次の曲">⏭</button>
-          <button class="c-btn" id="btnFwd10" title="10秒送る">↻</button>
-          <button class="c-btn active" id="btnRepeat" title="リピート">🔁</button>
+          <button class="c-btn" id="btnShuffle" title="Shuffle">🔀</button>
+          <button class="c-btn" id="btnBack10" title="Back 10s">↺</button>
+          <button class="c-btn" id="btnPrev" title="Previous">⏮</button>
+          <button class="c-btn c-play" id="btnPlay" title="Play / Pause">▶</button>
+          <button class="c-btn" id="btnNext" title="Next">⏭</button>
+          <button class="c-btn" id="btnFwd10" title="Forward 10s">↻</button>
+          <button class="c-btn active" id="btnRepeat" title="Repeat">🔁</button>
         </div>
 
         <div class="mini-row">
-          <span id="cacheModeHint">⌨ Space再生 · ←→±5秒 · ↑↓音量 · F全画面 · T歌詞</span>
+          <span id="cacheModeHint">⌨ Space Play · ←→ ±5s · ↑↓ Vol · F Theater · T Lyrics</span>
           <button class="chip-btn" id="btnSpeed">1.0x</button>
         </div>
       </section>
 
       <section class="lyrics-card" id="lyricsCard">
         <div class="lyrics-head">
-          <div class="lyrics-title">📝 リリック <small id="lyricsTrackName">—</small></div>
+          <div class="lyrics-title"><span id="lyricsHeadLabel">📝 Lyrics</span> <small id="lyricsTrackName">—</small></div>
           <div class="lyrics-actions">
-            <button class="chip-btn" id="btnLyricsFs" title="リリックを全画面で表示">⛶ 全画面</button>
-            <button class="chip-btn" id="btnLyricsSize" title="歌詞の文字サイズ切替">A+</button>
-            <button class="chip-btn" id="btnLyricsToggle" title="リリック欄を開閉">折りたたむ</button>
+            <button class="chip-btn" id="btnLyricsFs" title="Fullscreen Lyrics">⛶ Fullscreen</button>
+            <button class="chip-btn" id="btnLyricsSize" title="Toggle Lyrics Font Size">A+</button>
+            <button class="chip-btn" id="btnLyricsToggle" title="Collapse / Expand Lyrics">Hide</button>
           </div>
         </div>
         <div class="lyrics-body" id="lyricsBody">
-          <div class="lyric-empty">曲を選ぶと、ここに歌詞が表示されるわよ 🎧</div>
+          <div class="lyric-empty">Pick a song to see the lyrics here 🎧</div>
         </div>
       </section>
       </div>
 
       <section class="plist">
         <div class="plist-head">
-          <div class="plist-title" id="plistTitle">紡 プレイリスト (16曲)</div>
-          <input type="search" class="search" id="searchInput" placeholder="曲名で検索..." />
+          <div class="plist-title" id="plistTitle">Tsumugi Playlist (26 tracks)</div>
+          <input type="search" class="search" id="searchInput" placeholder="Search songs..." />
         </div>
         <div class="rows" id="rows"></div>
       </section>
     </main>
+
+    <footer class="deck-footnote" id="deckFootnote">
+      For active Subscribers' personal listening only — please do not re-upload or redistribute. New unreleased songs arrive whenever Tsumugi records them!
+    </footer>
   </div>
 
   <div class="toast" id="toast"></div>
@@ -1186,11 +1289,11 @@
     <div class="th-top" id="thTop">
       <div class="th-pill" id="thPill">🎧 TSUMUGI // THEATER</div>
       <div class="th-top-actions">
-        <button class="th-btn" id="thBtnLyrics" title="全画面リリック切替 (Tキー): 透過 → 全画面歌詞 → OFF">📝 歌詞: 透過</button>
-        <button class="th-btn" id="thBtnSync">📻 家じゅう同時再生 OFF</button>
-        <button class="th-btn" id="thBtnPip">🪟 ミニ小窓</button>
-        <button class="th-btn" id="thBtnFit">🖼 全面フィット</button>
-        <button class="th-btn" id="thBtnClose">✕ 閉じる</button>
+        <button class="th-btn" id="thBtnLyrics" title="Toggle Fullscreen Lyrics (T)">📝 Lyrics: Overlay</button>
+        <button class="th-btn" id="thBtnSync">📻 Live Radio OFF</button>
+        <button class="th-btn" id="thBtnPip">🪟 Mini Player</button>
+        <button class="th-btn" id="thBtnFit">🖼 Fill Screen</button>
+        <button class="th-btn" id="thBtnClose">✕ Close</button>
       </div>
     </div>
 
@@ -1199,8 +1302,8 @@
         <div class="th-lyrics-bar">
           <span id="thLyricsLabel">📝 LYRICS</span>
           <div class="th-lyrics-mini-btns">
-            <button class="th-mini-chip on" id="thBtnAutoScroll" title="再生に合わせて自動でゆるやかにスクロール">📜 自動追従 ON</button>
-            <button class="th-mini-chip" id="thBtnLyricsMode" title="透過オーバーレイ / 全画面リリック切替">⛶ 拡大</button>
+            <button class="th-mini-chip on" id="thBtnAutoScroll" title="Smooth auto-scroll">📜 Auto-Scroll ON</button>
+            <button class="th-mini-chip" id="thBtnLyricsMode" title="Switch Overlay / Fullscreen Lyrics">⛶ Fullscreen</button>
           </div>
         </div>
         <div class="th-lyrics-scroll" id="thLyricsScroll">
@@ -1328,15 +1431,255 @@
       return crypto.subtle.decrypt({ name: 'AES-GCM', iv }, aesKey, ct);
     }
 
+    // ---------- Bilingual UI Dictionary (EN / JP, Tsumugi Sanctuary Worldview) ----------
+    const LS_LANG = 'tsumugi_deck_lang_v1';
+    const urlLangParam = new URLSearchParams(location.search).get('lang');
+    let deckLang = (urlLangParam === 'en' || urlLangParam === 'jp')
+      ? urlLangParam
+      : (localStorage.getItem(LS_LANG) || ((navigator.language || '').toLowerCase().startsWith('ja') ? 'jp' : 'en'));
+    if (deckLang !== 'en' && deckLang !== 'jp') deckLang = 'en';
+
+    const I18N = {
+      en: {
+        backSanctuary: '← Sanctuary',
+        langBtn: '🌐 日本語',
+        lockBadge: 'SUBSCRIBER-ONLY MUSIC ROOM',
+        lockSub: 'A secret listening room tucked deep inside the Sanctuary.<br />Enter the Access Key to unlock every released &amp; unreleased song.',
+        passPlaceholder: 'Enter Access Key',
+        rememberLabel: 'Remember on this device',
+        unlockBtn: '🔓 Unlock Secret Deck',
+        unlockingBtn: '🔓 Unlocking...',
+        wrongKey: 'That Access Key did not match — please double-check it!',
+        metaErr: 'Could not load playlist info (please open online the first time).',
+        lockHintTitle: '🔑 Where is the Access Key?',
+        lockHintText: 'Shared inside DeviantArt Subscriptions & our Subscriber-only Discord room. New songs arrive whenever Tsumugi records them — at her own cozy pace!',
+        lockSubBtn: '👑 Get Access Key on DeviantArt ↗',
+        radioBtn: '📻 Live Radio',
+        radioBtnOn: '📻 Radio LIVE',
+        radioTitle: '24/7 Synchronized Observer Radio — listen to the exact same moment together!',
+        pipBtn: '🪟 Mini Player',
+        pipBtnOn: '🪟 Mini ON',
+        theaterBtn: '⛶ Theater',
+        syncBtn: '🔄 Sync',
+        syncingBtn: '🔄 Syncing...',
+        guideBtn: '📱 App Guide',
+        lockBtn: '🔒 Lock',
+        clearBtn: '🗑 Clear',
+        cacheHint: '⌨ Space Play · ←→ ±5s · ↑↓ Vol · F Theater · T Lyrics',
+        lyricsHead: '📝 Lyrics',
+        lyricsFsBtn: '⛶ Fullscreen',
+        lyricsHide: 'Hide',
+        lyricsShow: 'Show',
+        lyricsEmpty: 'Pick a song to see the lyrics here 🎧',
+        lyricsMissing: 'Lyrics are not ready for this song yet — try tapping 🔄 Sync!',
+        searchPlaceholder: 'Search songs...',
+        footnote: 'For active Subscribers\' personal listening only — please do not re-upload or redistribute. New unreleased songs arrive whenever Tsumugi records them!',
+        netOnline: 'SUBSCRIBER EXCLUSIVE · ONLINE',
+        netOffline: 'OFFLINE MODE · 0GB DATA',
+        stageDefaultTitle: 'Pick a song to start listening',
+        plistTitle: (n) => `Tsumugi Complete Playlist (${n} tracks)`,
+        tagSaved: '✓ Saved',
+        tagOnline: 'Stream',
+        offlineAllHtml: (total) => `<span class="offline-ok">✅ All ${total} tracks saved offline!</span> (0GB mobile data anywhere)`,
+        offlineAllBtn: '✅ All Saved',
+        offlinePartHtml: (saved, total, mb) => `Offline Save: <strong>${saved} / ${total} tracks</strong> (Save once on Wi-Fi for 0GB mobile listening · ~${mb}MB)`,
+        offlinePartBtn: (rem) => `📥 Save ${rem} Remaining Offline`,
+        needWifiSave: 'Connect to Wi-Fi / online to save tracks offline!',
+        needWifiSync: 'Connect online to check for newly added songs!',
+        needReunlock: 'Please unlock the Secret Deck again!',
+        savingProg: (i, n, title) => `Saving (${i}/${n}): ${title}`,
+        savingDone: (n) => `✨ All ${n} tracks saved offline! Enjoy with 0GB mobile data!`,
+        savingDoneToast: (n) => `✨ Saved all ${n} tracks offline!`,
+        savingInterrupted: (msg) => `Saving paused: ${msg}`,
+        savingInterruptedToast: 'Saving paused — tap the button again to resume!',
+        syncDoneUnsaved: (n, u) => `✨ Synced! ${n} tracks total (${u} new/unsaved)`,
+        syncDoneLatest: (n) => `✨ Playlist synced! (${n} tracks total)`,
+        syncAlreadyLatest: (n) => `✅ Already up to date! (${n} tracks)`,
+        syncFailed: (msg) => `Could not sync: ${msg}`,
+        offlineNotSaved: 'This song is not saved offline yet (save it on Wi-Fi first!)',
+        audioLoadFail: 'Could not load audio.',
+        noOfflinePool: 'No offline tracks saved yet — save them on Wi-Fi first!',
+        tapPlayStart: 'Tap ▶ Play once to start listening!',
+        thLyricsOverlay: '📝 Lyrics: Overlay',
+        thLyricsFull: '📝 Lyrics: Full',
+        thLyricsOff: '📝 Lyrics: OFF',
+        thLyricsModeToFull: '⛶ Fullscreen',
+        thLyricsModeToOverlay: '🖼 Overlay',
+        thLyricsLblOverlay: '📝 LYRICS · OVERLAY',
+        thLyricsLblFull: '📝 LYRICS · FULLSCREEN',
+        toastLyricsOverlay: '📝 Fullscreen Lyrics: Overlay ON',
+        toastLyricsFull: '📝 Fullscreen Lyrics: Focus Mode ON',
+        toastLyricsOff: '📝 Fullscreen Lyrics OFF',
+        autoScrollOn: '📜 Auto-Scroll ON',
+        autoScrollOff: '📜 Auto-Scroll OFF',
+        thPillNormal: '🎧 TSUMUGI // THEATER',
+        thPillLive: '📻 RESONANCE RADIO · LIVE',
+        thSyncOn: '📻 24/7 Live Radio ON',
+        thSyncOff: '📻 24/7 Live Radio OFF',
+        thPipOn: '🪟 Mini OFF',
+        thPipOff: '🪟 Mini Player',
+        thFitCover: '🖼 Fit Whole',
+        thFitContain: '🖼 Fill Screen',
+        thClose: '✕ Close',
+        radioOnToast: (num, title, tm) => `📻 24/7 Live Radio ON → #${num} ${title} (${tm})`,
+        radioOnFallback: '📻 24/7 Live Radio ON! Listening in sync with Observers worldwide!',
+        radioOffToast: '📻 Live Radio OFF (Back to free playback)',
+        radioLockedSkip: 'Track skip is locked during Live Radio (turn OFF to browse freely)',
+        radioLockedSeek: 'Seek is locked during Live Radio (turn OFF to seek freely)',
+        pipOpened: '🪟 Floating Mini Player opened! Keep it pinned above other tabs.',
+        pipUnsupported: 'Picture-in-Picture is not supported on this browser — try desktop Chrome/Edge!',
+        pipError: (msg) => `Could not open Mini Player: ${msg}`,
+        shuffleOn: '🔀 Shuffle ON',
+        shuffleOff: '🔀 Shuffle OFF',
+        repOne: '🔂 Repeat One',
+        repOff: '🔁 Repeat OFF',
+        repAll: '🔁 Repeat All',
+        volZero: '🔇 Volume 0%',
+        volPct: (p) => `🔊 Volume ${p}%`,
+        muteOn: '🔇 Muted',
+        muteOff: (p) => `🔊 Unmuted (${p}%)`,
+        pausedLabel: '⏸ Paused',
+        playingLabel: '▶ Playing',
+        confirmClear: 'Clear all offline cached songs from this device? (You can save them again on Wi-Fi anytime.)',
+        clearedToast: '🗑 Offline cache cleared',
+        guideAlert: '📱 Add Secret Deck to Your Home Screen:\n\n[iPhone / iPad (Safari)]\nTap Share (□↑) → "Add to Home Screen"\n\n[Android (Chrome)]\nTap menu (︙) → "Add to Home screen / Install app"\n\nTip: Tap "Save All Offline" once on Wi-Fi so you can listen anywhere with 0GB mobile data & lock-screen playback!',
+      },
+      jp: {
+        backSanctuary: '← Sanctuary',
+        langBtn: '🌐 EN',
+        lockBadge: 'サブスクライバー限定 秘密の音楽室',
+        lockSub: 'サンクチュアリの奥にある、サブスクライバー限定の秘密の音楽室。<br />合言葉を入れると、MV公開前の新曲も含めた全楽曲がフルで聴けるよ！',
+        passPlaceholder: '合言葉を入力',
+        rememberLabel: 'この端末にログイン状態を記憶する',
+        unlockBtn: '🔓 秘密の扉を開く',
+        unlockingBtn: '🔓 鍵を開けています...',
+        wrongKey: '合言葉が違うみたい…もう一度確認してみてね！',
+        metaErr: 'データの読み込みに失敗しました（初回はオンラインで開いてね）',
+        lockHintTitle: '🔑 合言葉はどこにあるの？',
+        lockHintText: 'DeviantArt サブスクライバー限定記事＆Discordサポーター専用部屋でお知らせしているよ！新曲は紡の気ままなペースで増えていくよ✨',
+        lockSubBtn: '👑 DeviantArt サブスクで合言葉を見る ↗',
+        radioBtn: '📻 同時ラジオ',
+        radioBtnOn: '📻 ラジオ聴取中',
+        radioTitle: '世界中の観測者と今この瞬間おなじ曲・おなじ場所を一緒に聴ける24時間ラジオ！',
+        pipBtn: '🪟 ミニ小窓',
+        pipBtnOn: '🪟 小窓 ON',
+        theaterBtn: '⛶ 全画面',
+        syncBtn: '🔄 最新同期',
+        syncingBtn: '🔄 確認中...',
+        guideBtn: '📱 ホーム追加',
+        lockBtn: '🔒 ロック',
+        clearBtn: '🗑 削除',
+        cacheHint: '⌨ Space再生 · ←→±5秒 · ↑↓音量 · F全画面 · T歌詞',
+        lyricsHead: '📝 リリック',
+        lyricsFsBtn: '⛶ 全画面',
+        lyricsHide: '折りたたむ',
+        lyricsShow: '開く',
+        lyricsEmpty: '曲を選ぶと、ここに歌詞が表示されるよ 🎧',
+        lyricsMissing: 'この曲の歌詞はまだ登録されていないみたい…（🔄 最新同期を押してみてね！）',
+        searchPlaceholder: '曲名で検索...',
+        footnote: 'サブスクライバー個人の鑑賞用だよ。音源の再配布・転載はご遠慮ください。新曲は紡のペースで気ままに追加していくね！',
+        netOnline: 'SUBSCRIBER EXCLUSIVE · オンライン',
+        netOffline: 'オフラインモード · ギガ消費 0GB',
+        stageDefaultTitle: '曲を選んで再生してね',
+        plistTitle: (n) => `紡 プレイリスト (全${n}曲)`,
+        tagSaved: '✓ 保存済',
+        tagOnline: '未保存',
+        offlineAllHtml: (total) => `<span class="offline-ok">✅ 全${total}曲 オフライン保存済み！</span>（外出先・圏外でもギガ消費 0GB）`,
+        offlineAllBtn: '✅ 全曲保存済み',
+        offlinePartHtml: (saved, total, mb) => `オフライン保存: <strong>${saved} / ${total} 曲</strong>（Wi-Fiで1回保存すれば外出先ギガ消費 0GB · 全体約${mb}MB）`,
+        offlinePartBtn: (rem) => `📥 残り${rem}曲をオフライン保存`,
+        needWifiSave: 'オフライン保存はWi-Fi/オンライン接続中に行ってね！',
+        needWifiSync: '最新同期はオンライン接続中に行ってね！',
+        needReunlock: 'もう一度合言葉を入力して開いてね！',
+        savingProg: (i, n, title) => `保存中 (${i}/${n}): ${title}`,
+        savingDone: (n) => `✨ 全${n}曲のオフライン保存が完了！外でもギガ消費 0GB だよ！`,
+        savingDoneToast: (n) => `✨ 全${n}曲を端末にオフライン保存したよ！`,
+        savingInterrupted: (msg) => `途中で止まっちゃった…もう一度押してね: ${msg}`,
+        savingInterruptedToast: '保存が中断されたよ。もう一度試してね！',
+        syncDoneUnsaved: (n, u) => `✨ 最新同期完了！全${n}曲（新曲/未保存 ${u}曲）`,
+        syncDoneLatest: (n) => `✨ 最新リスト（全${n}曲）に更新したよ！`,
+        syncAlreadyLatest: (n) => `✅ すでに最新状態だよ！（全${n}曲）`,
+        syncFailed: (msg) => `同期できなかったよ: ${msg}`,
+        offlineNotSaved: 'この曲はまだオフライン保存されていないよ（Wi-Fiで保存してね）',
+        audioLoadFail: '音源の読み込みに失敗しました',
+        noOfflinePool: 'オフライン再生できる曲がないよ。Wi-Fiで保存してね！',
+        tapPlayStart: '▶ 再生ボタンを1回タップすると始まるよ！',
+        thLyricsOverlay: '📝 歌詞: 透過',
+        thLyricsFull: '📝 歌詞: 全画面',
+        thLyricsOff: '📝 歌詞: OFF',
+        thLyricsModeToFull: '⛶ リリック全画面',
+        thLyricsModeToOverlay: '🖼 透過に戻す',
+        thLyricsLblOverlay: '📝 LYRICS · 透過',
+        thLyricsLblFull: '📝 LYRICS · FULLSCREEN',
+        toastLyricsOverlay: '📝 全画面リリック：透過オーバーレイ ON',
+        toastLyricsFull: '📝 全画面リリック：全画面フォーカス ON',
+        toastLyricsOff: '📝 全画面リリック OFF',
+        autoScrollOn: '📜 自動追従 ON',
+        autoScrollOff: '📜 自動追従 OFF',
+        thPillNormal: '🎧 TSUMUGI // THEATER',
+        thPillLive: '📻 RESONANCE RADIO · LIVE',
+        thSyncOn: '📻 24時間同時ラジオ ON',
+        thSyncOff: '📻 24時間同時ラジオ OFF',
+        thPipOn: '🪟 小窓 OFF',
+        thPipOff: '🪟 ミニ小窓',
+        thFitCover: '🖼 全体表示',
+        thFitContain: '🖼 全面フィット',
+        thClose: '✕ 閉じる',
+        radioOnToast: (num, title, tm) => `📻 同時ラジオ ON → #${num} ${title} (${tm})`,
+        radioOnFallback: '📻 24時間同時ラジオ ON！世界中の観測者と同じ曲を聴いているよ！',
+        radioOffToast: '📻 同時ラジオ OFF（通常再生に戻ったよ）',
+        radioLockedSkip: '同時ラジオ中は曲送り不可だよ（OFFにすると自由に選べるよ）',
+        radioLockedSeek: '同時ラジオ中はシーク不可だよ（OFFにすると自由に動かせるよ）',
+        pipOpened: '🪟 ミニ小窓を開いたよ！他のタブやアプリの上にも常時前面表示できるよ！',
+        pipUnsupported: 'このブラウザはピクチャーインピクチャー未対応みたい…PCのChrome/Edgeで試してね！',
+        pipError: (msg) => `ミニ小窓を開けなかったよ: ${msg}`,
+        shuffleOn: '🔀 シャッフル ON',
+        shuffleOff: '🔀 シャッフル OFF',
+        repOne: '🔂 1曲リピート',
+        repOff: '🔁 リピート OFF',
+        repAll: '🔁 全曲リピート',
+        volZero: '🔇 音量 0%',
+        volPct: (p) => `🔊 音量 ${p}%`,
+        muteOn: '🔇 ミュート ON',
+        muteOff: (p) => `🔊 ミュート解除 (${p}%)`,
+        pausedLabel: '⏸ 一時停止',
+        playingLabel: '▶ 再生',
+        confirmClear: '端末に保存したオフライン音源キャッシュを削除する？（またWi-Fiで再保存できるよ）',
+        clearedToast: '🗑 オフラインキャッシュを削除したよ',
+        guideAlert: '📱 ホーム画面に追加してアプリ化する方法：\n\n【iPhone (Safari)】\n下の共有ボタン（□↑）→「ホーム画面に追加」\n\n【Android (Chrome)】\n右上の「︙」メニュー →「ホーム画面に追加（アプリをインストール）」\n\n※Wi-Fiで「全曲をオフライン保存」しておけば、外でもギガ消費0GB＆ロック画面再生できるよ！',
+      }
+    };
+
+    function t(key, ...args) {
+      const pack = I18N[deckLang] || I18N.en;
+      const val = pack[key];
+      return typeof val === 'function' ? val(...args) : (val ?? key);
+    }
+
     // ---------- State & Elements ----------
     const LS_PASS = 'tsumugi_deck_pass_v1';
     const lockScreen = document.getElementById('lockScreen');
     const lockBox = document.getElementById('lockBox');
+    const lockBackLink = document.getElementById('lockBackLink');
+    const btnLockLang = document.getElementById('btnLockLang');
+    const lockBadge = document.getElementById('lockBadge');
+    const lockSub = document.getElementById('lockSub');
+    const rememberLabel = document.getElementById('rememberLabel');
+    const lockHintTitle = document.getElementById('lockHintTitle');
+    const lockHintText = document.getElementById('lockHintText');
+    const lockSubBtn = document.getElementById('lockSubBtn');
     const passInput = document.getElementById('passInput');
     const rememberChk = document.getElementById('rememberChk');
     const unlockBtn = document.getElementById('unlockBtn');
     const lockErr = document.getElementById('lockErr');
     const appEl = document.getElementById('app');
+    const btnBackSanctuary = document.getElementById('btnBackSanctuary');
+    const btnLang = document.getElementById('btnLang');
+    const btnGuideEl = document.getElementById('btnGuide');
+    const btnLockEl = document.getElementById('btnLock');
+    const cacheModeHint = document.getElementById('cacheModeHint');
+    const lyricsHeadLabel = document.getElementById('lyricsHeadLabel');
+    const deckFootnote = document.getElementById('deckFootnote');
 
     const ambientImg = document.getElementById('ambientImg');
     const netBadge = document.getElementById('netBadge');
@@ -1569,18 +1912,18 @@
       theaterEl.classList.remove('lyrics-overlay', 'lyrics-full');
       if (mode === 'overlay') {
         theaterEl.classList.add('lyrics-overlay');
-        thBtnLyrics.textContent = '📝 歌詞: 透過';
+        thBtnLyrics.textContent = t('thLyricsOverlay');
         thBtnLyrics.classList.add('active');
-        thBtnLyricsMode.textContent = '⛶ リリック全画面';
-        thLyricsLabel.textContent = '📝 LYRICS · 透過';
+        thBtnLyricsMode.textContent = t('thLyricsModeToFull');
+        thLyricsLabel.textContent = t('thLyricsLblOverlay');
       } else if (mode === 'full') {
         theaterEl.classList.add('lyrics-full');
-        thBtnLyrics.textContent = '📝 歌詞: 全画面';
+        thBtnLyrics.textContent = t('thLyricsFull');
         thBtnLyrics.classList.add('active');
-        thBtnLyricsMode.textContent = '🖼 透過に戻す';
-        thLyricsLabel.textContent = '📝 LYRICS · FULLSCREEN';
+        thBtnLyricsMode.textContent = t('thLyricsModeToOverlay');
+        thLyricsLabel.textContent = t('thLyricsLblFull');
       } else {
-        thBtnLyrics.textContent = '📝 歌詞: OFF';
+        thBtnLyrics.textContent = t('thLyricsOff');
         thBtnLyrics.classList.remove('active');
       }
       thLyricsPosReady = false;
@@ -1589,12 +1932,12 @@
     function cycleTheaterLyricsMode() {
       const next = theaterLyricsMode === 'off' ? 'overlay' : (theaterLyricsMode === 'overlay' ? 'full' : 'off');
       applyTheaterLyricsMode(next, true);
-      showToast(next === 'overlay' ? '📝 全画面リリック：透過オーバーレイ ON' : (next === 'full' ? '📝 全画面リリック：全画面フォーカス ON' : '📝 全画面リリック OFF'));
+      showToast(next === 'overlay' ? t('toastLyricsOverlay') : (next === 'full' ? t('toastLyricsFull') : t('toastLyricsOff')));
       wakeTheaterHud();
     }
 
     function updateAutoScrollBtn() {
-      thBtnAutoScroll.textContent = thLyricsAutoScroll ? '📜 自動追従 ON' : '📜 自動追従 OFF';
+      thBtnAutoScroll.textContent = thLyricsAutoScroll ? t('autoScrollOn') : t('autoScrollOff');
       thBtnAutoScroll.classList.toggle('on', thLyricsAutoScroll);
     }
 
@@ -1657,7 +2000,7 @@
       if (!lyricsBody) return;
       if (!tr) {
         lyricsTrackName.textContent = '—';
-        const emptyHtml = '<div class="lyric-empty">曲を選ぶと、ここに歌詞が表示されるわよ 🎧</div>';
+        const emptyHtml = `<div class="lyric-empty">${t('lyricsEmpty')}</div>`;
         lyricsBody.innerHTML = emptyHtml;
         if (thLyricsInner) thLyricsInner.innerHTML = emptyHtml;
         resetSmoothLyricsState(true);
@@ -1666,7 +2009,7 @@
       lyricsTrackName.textContent = tr.title || '';
       const raw = (tr.lyrics || '').trim();
       if (!raw) {
-        const noHtml = '<div class="lyric-empty">この曲の歌詞データはまだ登録されていないみたい…（🔄 最新同期を押してみてね！）</div>';
+        const noHtml = `<div class="lyric-empty">${t('lyricsMissing')}</div>`;
         lyricsBody.innerHTML = noHtml;
         if (thLyricsInner) thLyricsInner.innerHTML = noHtml;
         resetSmoothLyricsState(true);
@@ -1683,13 +2026,71 @@
       }
     }
 
+    function applyDeckLanguage(lang, save = true) {
+      deckLang = lang === 'jp' ? 'jp' : 'en';
+      document.documentElement.lang = deckLang === 'jp' ? 'ja' : 'en';
+      if (save) {
+        try { localStorage.setItem(LS_LANG, deckLang); } catch {}
+      }
+      const sanctuaryHref = `../?lang=${deckLang}`;
+      if (lockBackLink) { lockBackLink.textContent = t('backSanctuary'); lockBackLink.href = sanctuaryHref; }
+      if (btnBackSanctuary) { btnBackSanctuary.textContent = t('backSanctuary'); btnBackSanctuary.href = sanctuaryHref; }
+      if (btnLockLang) btnLockLang.textContent = t('langBtn');
+      if (btnLang) btnLang.textContent = t('langBtn');
+      if (lockBadge) lockBadge.textContent = t('lockBadge');
+      if (lockSub) lockSub.innerHTML = t('lockSub');
+      if (passInput) passInput.placeholder = t('passPlaceholder');
+      if (rememberLabel) rememberLabel.textContent = t('rememberLabel');
+      if (unlockBtn && !unlockBtn.disabled) unlockBtn.textContent = t('unlockBtn');
+      if (lockHintTitle) lockHintTitle.textContent = t('lockHintTitle');
+      if (lockHintText) lockHintText.textContent = t('lockHintText');
+      if (lockSubBtn) lockSubBtn.textContent = t('lockSubBtn');
+
+      if (btnHouseSync) btnHouseSync.title = t('radioTitle');
+      if (btnTheater) btnTheater.textContent = t('theaterBtn');
+      if (btnSync && !btnSync.disabled) btnSync.textContent = t('syncBtn');
+      if (btnGuideEl) btnGuideEl.textContent = t('guideBtn');
+      if (btnLockEl) btnLockEl.textContent = t('lockBtn');
+      if (btnClearCache) btnClearCache.textContent = t('clearBtn');
+      if (cacheModeHint) cacheModeHint.textContent = t('cacheHint');
+      if (lyricsHeadLabel) lyricsHeadLabel.textContent = t('lyricsHead');
+      if (btnLyricsFs) btnLyricsFs.textContent = t('lyricsFsBtn');
+      if (btnLyricsToggle) btnLyricsToggle.textContent = lyricsCard.classList.contains('collapsed') ? t('lyricsShow') : t('lyricsHide');
+      if (searchInput) searchInput.placeholder = t('searchPlaceholder');
+      if (deckFootnote) deckFootnote.textContent = t('footnote');
+      if (thBtnClose) thBtnClose.textContent = t('thClose');
+      if (thBtnFit) thBtnFit.textContent = theaterFitCover ? t('thFitCover') : t('thFitContain');
+
+      updateNetBadge();
+      applyTheaterLyricsMode(theaterLyricsMode, false);
+      updateAutoScrollBtn();
+      updatePipButtons();
+      syncTheaterInfo();
+      if (manifest) {
+        plistTitle.textContent = t('plistTitle', manifest.tracks.length);
+        updateOfflineBanner();
+        renderList();
+        const curTr = currentIdx >= 0 ? manifest.tracks[currentIdx] : manifest.tracks[0];
+        if (curTr && !curTr.lyrics) renderLyrics(curTr);
+      } else {
+        stageTitle.textContent = t('stageDefaultTitle');
+        renderLyrics(null);
+      }
+    }
+
+    function toggleDeckLanguage() {
+      applyDeckLanguage(deckLang === 'en' ? 'jp' : 'en', true);
+    }
+    if (btnLockLang) btnLockLang.addEventListener('click', toggleDeckLanguage);
+    if (btnLang) btnLang.addEventListener('click', toggleDeckLanguage);
+
     btnLyricsFs.addEventListener('click', () => {
       applyTheaterLyricsMode('full', true);
       openTheater();
     });
     btnLyricsToggle.addEventListener('click', () => {
       const collapsed = lyricsCard.classList.toggle('collapsed');
-      btnLyricsToggle.textContent = collapsed ? '開く' : '折りたたむ';
+      btnLyricsToggle.textContent = collapsed ? t('lyricsShow') : t('lyricsHide');
     });
     btnLyricsSize.addEventListener('click', () => {
       const lg = lyricsBody.classList.toggle('large');
@@ -1745,12 +2146,12 @@
         thBg.style.backgroundImage = `url('${cov}')`;
       }
       thPlay.textContent = isPlaying ? '⏸' : '▶';
-      thPill.textContent = houseSyncOn ? '📻 HOUSE SYNC · LIVE' : '🎧 TSUMUGI // THEATER';
+      thPill.textContent = houseSyncOn ? t('thPillLive') : t('thPillNormal');
       thPill.classList.toggle('live', houseSyncOn);
-      thBtnSync.textContent = houseSyncOn ? '📻 家じゅう同時再生 ON' : '📻 家じゅう同時再生 OFF';
+      thBtnSync.textContent = houseSyncOn ? t('thSyncOn') : t('thSyncOff');
       thBtnSync.classList.toggle('active', houseSyncOn);
       btnHouseSync.classList.toggle('sync-on', houseSyncOn);
-      btnHouseSync.textContent = houseSyncOn ? '📻 同時再生中' : '📻 同時再生';
+      btnHouseSync.textContent = houseSyncOn ? t('radioBtnOn') : t('radioBtn');
       syncPipInfo();
     }
 
@@ -1775,9 +2176,9 @@
     function updatePipButtons() {
       const active = Boolean(pipWindow || vPipActive);
       btnPip.classList.toggle('sync-on', active);
-      btnPip.textContent = active ? '🪟 小窓 ON' : '🪟 ミニ小窓';
+      btnPip.textContent = active ? t('pipBtnOn') : t('pipBtn');
       btnCoverPip.classList.toggle('pip-on', active);
-      thBtnPip.textContent = active ? '🪟 小窓 OFF' : '🪟 ミニ小窓';
+      thBtnPip.textContent = active ? t('thPipOn') : t('thPipOff');
     }
 
     function getCurrentTrackMeta() {
@@ -1928,18 +2329,18 @@
       };
       pipEls.play.addEventListener('click', () => togglePlayPause());
       pipEls.prev.addEventListener('click', () => {
-        if (houseSyncOn) { showPipToast('同時再生中は曲送り不可よ'); return; }
+        if (houseSyncOn) { showPipToast(t('radioLockedSkip')); return; }
         if (audio.currentTime > 3) { audio.currentTime = 0; syncMediaPosition(); }
         else nextTrack(-1);
       });
       pipEls.next.addEventListener('click', () => {
-        if (houseSyncOn) { showPipToast('同時再生中は曲送り不可よ'); return; }
+        if (houseSyncOn) { showPipToast(t('radioLockedSkip')); return; }
         nextTrack(1);
       });
       pipEls.back10.addEventListener('click', () => seekBy(-10, true));
       pipEls.fwd10.addEventListener('click', () => seekBy(10, true));
       pipEls.seek.addEventListener('input', () => {
-        if (houseSyncOn) { showPipToast('同時再生中はシーク不可よ'); return; }
+        if (houseSyncOn) { showPipToast(t('radioLockedSeek')); return; }
         pipSeeking = true;
         seeking = true;
         const pct = pipEls.seek.value / 10;
@@ -1969,7 +2370,7 @@
       syncPipInfo();
       updatePipButtons();
       startDocPipLoop();
-      showToast('🪟 ミニ小窓を開いたわ！他のタブやアプリの上にも常時前面表示できるよ！');
+      showToast(t('pipOpened'));
     }
 
     function drawVideoPipFrame() {
@@ -2023,7 +2424,7 @@
 
     async function openVideoCanvasPip() {
       if (!document.pictureInPictureEnabled) {
-        showToast('このブラウザはピクチャーインピクチャーに対応していないみたい…PCのChrome/Edgeで試してね！');
+        showToast(t('pipUnsupported'));
         return;
       }
       if (!vPipCanvas) {
@@ -2070,7 +2471,7 @@
         drawVideoPipFrame();
       }, 50);
       updatePipButtons();
-      showToast('🪟 ミニ小窓（動画PiP）を開いたわ！他のタブの上でも常時前面表示できるよ！');
+      showToast(t('pipOpened'));
     }
 
     async function togglePip() {
@@ -2094,7 +2495,7 @@
         if (!vPipActive && document.pictureInPictureEnabled) {
           try { await openVideoCanvasPip(); return; } catch {}
         }
-        showToast(`ミニ小窓を開けなかったわ: ${e.message || e}`);
+        showToast(t('pipError', e.message || e));
       }
     }
 
@@ -2147,8 +2548,8 @@
         }
         if (forcePlay && audio.paused) {
           audio.playbackRate = 1.0;
-          await audio.play().catch((e) => {
-            showToast('再生ボタン（▶）を1回タップして開始してね！');
+          await audio.play().catch(() => {
+            showToast(t('tapPlayStart'));
           });
         }
       }
@@ -2156,7 +2557,7 @@
     }
 
     async function toggleHouseSync() {
-      // Unlock audio element synchronously inside click handler for Echo Show Silk / Safari
+      // Unlock audio element synchronously inside click handler for mobile browsers / Safari
       unlockAudioGesture();
       houseSyncOn = !houseSyncOn;
       clearInterval(houseSyncTimer);
@@ -2174,15 +2575,15 @@
         const t = computeHouseSyncTarget();
         const tr = t && manifest ? manifest.tracks[t.idx] : null;
         showToast(tr
-          ? `📻 同時再生 ON → #${tr.num} ${tr.title} (${fmtTime(t.offset)}) に同期中！`
-          : '📻 家じゅう同時再生 ON！他階のEcho Showでも同じボタンを押してね');
+          ? t('radioOnToast', tr.num, tr.title, fmtTime(t.offset))
+          : t('radioOnFallback'));
         await alignToHouseSync(true);
         houseSyncTimer = setInterval(() => {
           if (houseSyncOn && isPlaying) alignToHouseSync(false);
         }, 8000);
       } else {
         syncTheaterInfo();
-        showToast('📻 家じゅう同時再生 OFF（通常再生に戻ったわよ）');
+        showToast(t('radioOffToast'));
       }
     }
 
@@ -2201,7 +2602,7 @@
     }
 
     function updateNetBadge() {
-      netBadge.textContent = navigator.onLine ? 'ONLINE · AES-256 LOCKED' : 'OFFLINE MODE · 0GB';
+      netBadge.textContent = navigator.onLine ? t('netOnline') : t('netOffline');
     }
     window.addEventListener('online', updateNetBadge);
     window.addEventListener('offline', updateNetBadge);
@@ -2235,13 +2636,13 @@
         vaultMeta = cached.json;
         return vaultMeta;
       }
-      throw new Error('メタデータの読み込みに失敗しました（初回はオンラインで開いてね）');
+      throw new Error(t('metaErr'));
     }
 
     async function unlockWithPasscode(passcode, silent = false) {
       lockErr.textContent = '';
       unlockBtn.disabled = true;
-      unlockBtn.textContent = '🔓 復号中...';
+      unlockBtn.textContent = t('unlockingBtn');
       try {
         const meta = await loadVaultMeta(true);
         const key = await deriveAesKey(passcode, meta.salt, meta.iterations);
@@ -2268,7 +2669,7 @@
           }
         }
 
-        if (!manifestJson) throw new Error('合言葉が違うみたいよ！');
+        if (!manifestJson) throw new Error(t('wrongKey'));
 
         aesKey = key;
         manifest = manifestJson;
@@ -2284,35 +2685,35 @@
         await enterPlayer();
       } catch (err) {
         if (!silent) {
-          lockErr.textContent = '合言葉が違うみたい…もう一度確認してね！';
+          lockErr.textContent = t('wrongKey');
           lockBox.classList.remove('shake');
           void lockBox.offsetWidth;
           lockBox.classList.add('shake');
         }
       } finally {
         unlockBtn.disabled = false;
-        unlockBtn.textContent = '🔓 ロック解除';
+        unlockBtn.textContent = t('unlockBtn');
       }
     }
 
     async function syncLatestPlaylist() {
       if (!navigator.onLine) {
-        showToast('最新同期はWi-Fi/オンライン接続中に行ってね！');
+        showToast(t('needWifiSync'));
         return;
       }
       const pass = window.__deckPasscode || localStorage.getItem(LS_PASS);
       if (!pass) {
-        showToast('もう一度ロック解除してね！');
+        showToast(t('needReunlock'));
         return;
       }
       btnSync.disabled = true;
-      btnSync.textContent = '🔄 確認中...';
+      btnSync.textContent = t('syncingBtn');
       try {
         const prevVersion = manifest ? manifest.version : '';
         const meta = await loadVaultMeta(true);
         const key = await deriveAesKey(pass, meta.salt, meta.iterations);
         const res = await fetch(`./vault/manifest.enc?v=${encodeURIComponent(meta.version || '')}&t=${Date.now()}`, { cache: 'no-store' });
-        if (!res.ok) throw new Error('サーバーからの取得に失敗したわ');
+        if (!res.ok) throw new Error(t('audioLoadFail'));
         const plain = await decryptBuffer(key, await res.arrayBuffer());
         const nextManifest = JSON.parse(new TextDecoder().decode(plain));
         await dbPut('__manifest__', { json: nextManifest, version: meta.version });
@@ -2325,16 +2726,16 @@
         const unsaved = manifest.tracks.filter(t => !cachedAudioIds.has(trackKey(t))).length;
         if (nextManifest.version !== prevVersion || unsaved > 0) {
           showToast(unsaved > 0
-            ? `✨ 最新同期完了！全${manifest.tracks.length}曲（新曲/未保存 ${unsaved}曲）`
-            : `✨ 最新リスト（全${manifest.tracks.length}曲）に更新したわよ！`);
+            ? t('syncDoneUnsaved', manifest.tracks.length, unsaved)
+            : t('syncDoneLatest', manifest.tracks.length));
         } else {
-          showToast(`✅ すでに最新状態よ！（全${manifest.tracks.length}曲）`);
+          showToast(t('syncAlreadyLatest', manifest.tracks.length));
         }
       } catch (e) {
-        showToast(`同期できなかったわ: ${e.message}`);
+        showToast(t('syncFailed', e.message));
       } finally {
         btnSync.disabled = false;
-        btnSync.textContent = '🔄 最新同期';
+        btnSync.textContent = t('syncBtn');
       }
     }
 
@@ -2370,10 +2771,10 @@
       const rec = await dbGet(cacheKey);
       if (rec && rec.blob) return rec.blob;
       if (!navigator.onLine) {
-        throw new Error('この曲はまだオフライン保存されていないわ（Wi-Fiで保存してね）');
+        throw new Error(t('offlineNotSaved'));
       }
       const res = await fetch(`./vault/${tr.audioEnc}?v=${encodeURIComponent(manifest.version || '')}`);
-      if (!res.ok) throw new Error('音源の読み込みに失敗したわ');
+      if (!res.ok) throw new Error(t('audioLoadFail'));
       const plain = await decryptBuffer(aesKey, await res.arrayBuffer());
       const blob = new Blob([plain], { type: tr.mime || 'audio/mpeg' });
       await dbPut(cacheKey, { blob });
@@ -2384,21 +2785,21 @@
 
     function updateOfflineBanner() {
       const total = manifest.tracks.length;
-      const saved = manifest.tracks.filter(t => cachedAudioIds.has(trackKey(t))).length;
-      const mb = manifest.totalMB || '120';
+      const saved = manifest.tracks.filter(tr => cachedAudioIds.has(trackKey(tr))).length;
+      const mb = manifest.totalMB || '145';
       if (saved === total) {
-        offlineStatus.innerHTML = `<span class="offline-ok">✅ 全${total}曲 オフライン保存済み！</span>（外出先・圏外でもギガ消費 0GB）`;
-        btnCacheAll.textContent = '✅ 全曲保存済み';
+        offlineStatus.innerHTML = t('offlineAllHtml', total);
+        btnCacheAll.textContent = t('offlineAllBtn');
       } else {
-        offlineStatus.innerHTML = `オフライン保存: <strong>${saved} / ${total} 曲</strong>（Wi-Fiで1回保存すれば外出先ギガ消費 0GB · 全体約${mb}MB）`;
-        btnCacheAll.textContent = `📥 残り${total - saved}曲をオフライン保存`;
+        offlineStatus.innerHTML = t('offlinePartHtml', saved, total, mb);
+        btnCacheAll.textContent = t('offlinePartBtn', total - saved);
       }
     }
 
     async function cacheAllTracks() {
       if (busyCaching) return;
       if (!navigator.onLine) {
-        showToast('オフライン保存はWi-Fi接続中に行ってね！');
+        showToast(t('needWifiSave'));
         return;
       }
       busyCaching = true;
@@ -2414,7 +2815,7 @@
       try {
         for (const tr of manifest.tracks) {
           const k = trackKey(tr);
-          progText.textContent = `保存＆復号中 (${done + 1}/${total}): ${tr.title}`;
+          progText.textContent = t('savingProg', done + 1, total, tr.title);
           progFill.style.width = `${Math.round((done / total) * 100)}%`;
           await getCoverUrl(tr);
           if (!cachedAudioIds.has(k)) {
@@ -2424,12 +2825,12 @@
           progFill.style.width = `${Math.round((done / total) * 100)}%`;
           renderList();
         }
-        progText.textContent = `✨ 全${total}曲のオフライン保存が完了したわ！外でもギガ消費 0GB よ！`;
-        showToast(`✨ 全${total}曲を端末にオフライン保存したわよ！`);
+        progText.textContent = t('savingDone', total);
+        showToast(t('savingDoneToast', total));
         setTimeout(() => progWrap.classList.remove('show'), 2600);
       } catch (e) {
-        progText.textContent = `途中で止まっちゃった…もう一度押してね: ${e.message}`;
-        showToast('保存が中断されたわ。もう一度試してね！');
+        progText.textContent = t('savingInterrupted', e.message);
+        showToast(t('savingInterruptedToast'));
       } finally {
         busyCaching = false;
         btnCacheAll.disabled = false;
@@ -2453,7 +2854,7 @@
       }
       const freshKeys = await dbGetAllKeys();
       cachedAudioIds = new Set(freshKeys.filter(k => String(k).startsWith('audio_')).map(k => String(k).slice(6)));
-      plistTitle.textContent = `紡 プレイリスト (${manifest.tracks.length}曲)`;
+      plistTitle.textContent = t('plistTitle', manifest.tracks.length);
       updateOfflineBanner();
       renderList();
 
@@ -2502,7 +2903,7 @@
             <div class="r-title">${tr.title}</div>
             <div class="r-meta">
               <span>${tr.chapter}</span>
-              ${isOff ? '<span class="tag-off">✓ オフライン済</span>' : '<span class="tag-net">未保存</span>'}
+              ${isOff ? `<span class="tag-off">${t('tagSaved')}</span>` : `<span class="tag-net">${t('tagOnline')}</span>`}
             </div>
           </div>
           <div class="r-dur">${tr.duration}</div>
@@ -2550,7 +2951,7 @@
         audio.load();
         audio.playbackRate = houseSyncOn ? 1.0 : speeds[speedIdx];
 
-        // Start playback FIRST (required by Echo Show Silk / Safari so metadata loads and seek actually sticks!)
+        // Start playback FIRST (required by mobile Safari / WebViews so metadata loads and seek sticks)
         ensureAudioAnalyser();
         await audio.play();
         audioUnlocked = true;
@@ -2595,8 +2996,8 @@
       } catch (e) {
         stageBadge.textContent = 'TAP PLAY ▶';
         showToast(e && e.name === 'NotAllowedError'
-          ? '▶ 再生ボタンを1回タップすると同期再生が始まるわよ！'
-          : (e.message || '再生できなかったわ'));
+          ? t('tapPlayStart')
+          : (e.message || t('audioLoadFail')));
       }
     }
 
@@ -2606,9 +3007,9 @@
       // When offline, skip tracks not yet cached
       const pool = navigator.onLine
         ? manifest.tracks.map((_, i) => i)
-        : manifest.tracks.map((t, i) => (cachedAudioIds.has(trackKey(t)) ? i : -1)).filter(i => i !== -1);
+        : manifest.tracks.map((tr, i) => (cachedAudioIds.has(trackKey(tr)) ? i : -1)).filter(i => i !== -1);
       if (!pool.length) {
-        showToast('オフライン再生できる曲がないわ。Wi-Fiで保存してね！');
+        showToast(t('noOfflinePool'));
         return;
       }
       if (shuffleOn && pool.length > 1) {
@@ -2664,7 +3065,7 @@
 
     function seekBy(deltaSec, fromPip = false) {
       if (houseSyncOn) {
-        const msg = '同時再生中は共通ラジオ進行よ（OFFでシークOK）';
+        const msg = t('radioLockedSeek');
         if (fromPip) showPipToast(msg); else showToast(msg);
         return;
       }
@@ -2672,7 +3073,8 @@
       audio.currentTime = Math.max(0, Math.min(audio.duration, (audio.currentTime || 0) + deltaSec));
       syncMediaPosition();
       updateAllSeekBars();
-      const label = `${deltaSec > 0 ? '+' : ''}${deltaSec}秒 (${fmtTime(audio.currentTime)})`;
+      const unit = deckLang === 'jp' ? '秒' : 's';
+      const label = `${deltaSec > 0 ? '+' : ''}${deltaSec}${unit} (${fmtTime(audio.currentTime)})`;
       if (fromPip) showPipToast(label);
       else showToast(deltaSec > 0 ? `⏩ ${label}` : `⏪ ${label}`);
       if (theaterOpen) wakeTheaterHud();
@@ -2682,7 +3084,7 @@
       audio.muted = false;
       audio.volume = Math.max(0, Math.min(1, Math.round((audio.volume + delta) * 20) / 20));
       const pct = Math.round(audio.volume * 100);
-      const msg = pct === 0 ? '🔇 音量 0%' : `🔊 音量 ${pct}%`;
+      const msg = pct === 0 ? t('volZero') : t('volPct', pct);
       if (fromPip) showPipToast(msg); else showToast(msg);
       if (theaterOpen) wakeTheaterHud();
     }
@@ -2706,14 +3108,14 @@
       if (code === 'Space' || key === ' ' || key === 'k' || key === 'K') {
         e.preventDefault();
         togglePlayPause();
-        if (inPip) showPipToast(audio.paused ? '⏸ 一時停止' : '▶ 再生');
+        if (inPip) showPipToast(audio.paused ? t('pausedLabel') : t('playingLabel'));
         if (theaterOpen) wakeTheaterHud();
         return;
       }
       if (key === 'ArrowLeft') {
         e.preventDefault();
         if (e.ctrlKey || e.metaKey) {
-          if (houseSyncOn) { (inPip ? showPipToast : showToast)('同時再生中は曲送り不可よ'); return; }
+          if (houseSyncOn) { (inPip ? showPipToast : showToast)(t('radioLockedSkip')); return; }
           if (audio.currentTime > 3) { audio.currentTime = 0; syncMediaPosition(); updateAllSeekBars(); }
           else nextTrack(-1);
           if (theaterOpen) wakeTheaterHud();
@@ -2725,7 +3127,7 @@
       if (key === 'ArrowRight') {
         e.preventDefault();
         if (e.ctrlKey || e.metaKey) {
-          if (houseSyncOn) { (inPip ? showPipToast : showToast)('同時再生中は曲送り不可よ'); return; }
+          if (houseSyncOn) { (inPip ? showPipToast : showToast)(t('radioLockedSkip')); return; }
           nextTrack(1);
           if (theaterOpen) wakeTheaterHud();
         } else {
@@ -2745,14 +3147,14 @@
       }
       if (key === 'n' || key === 'N') {
         e.preventDefault();
-        if (houseSyncOn) { (inPip ? showPipToast : showToast)('同時再生中は曲送り不可よ'); return; }
+        if (houseSyncOn) { (inPip ? showPipToast : showToast)(t('radioLockedSkip')); return; }
         nextTrack(1);
         if (theaterOpen) wakeTheaterHud();
         return;
       }
       if (key === 'p' || key === 'P') {
         e.preventDefault();
-        if (houseSyncOn) { (inPip ? showPipToast : showToast)('同時再生中は曲送り不可よ'); return; }
+        if (houseSyncOn) { (inPip ? showPipToast : showToast)(t('radioLockedSkip')); return; }
         if (audio.currentTime > 3) { audio.currentTime = 0; syncMediaPosition(); updateAllSeekBars(); }
         else nextTrack(-1);
         if (theaterOpen) wakeTheaterHud();
@@ -2771,7 +3173,7 @@
       if (key === 'm' || key === 'M') {
         e.preventDefault();
         audio.muted = !audio.muted;
-        const msg = audio.muted ? '🔇 ミュート ON' : `🔊 ミュート解除 (${Math.round(audio.volume * 100)}%)`;
+        const msg = audio.muted ? t('muteOn') : t('muteOff', Math.round(audio.volume * 100));
         if (inPip) showPipToast(msg); else showToast(msg);
         if (theaterOpen) wakeTheaterHud();
         return;
@@ -2847,15 +3249,15 @@
     btnShuffle.addEventListener('click', () => {
       shuffleOn = !shuffleOn;
       btnShuffle.classList.toggle('active', shuffleOn);
-      showToast(shuffleOn ? '🔀 シャッフル ON' : '🔀 シャッフル OFF');
+      showToast(shuffleOn ? t('shuffleOn') : t('shuffleOff'));
     });
     btnRepeat.addEventListener('click', () => {
       if (repeatMode === 'all') {
-        repeatMode = 'one'; btnRepeat.textContent = '🔂'; btnRepeat.classList.add('active'); showToast('🔂 1曲リピート');
+        repeatMode = 'one'; btnRepeat.textContent = '🔂'; btnRepeat.classList.add('active'); showToast(t('repOne'));
       } else if (repeatMode === 'one') {
-        repeatMode = 'off'; btnRepeat.textContent = '🔁'; btnRepeat.classList.remove('active'); showToast('🔁 リピート OFF');
+        repeatMode = 'off'; btnRepeat.textContent = '🔁'; btnRepeat.classList.remove('active'); showToast(t('repOff'));
       } else {
-        repeatMode = 'all'; btnRepeat.textContent = '🔁'; btnRepeat.classList.add('active'); showToast('🔁 全曲リピート');
+        repeatMode = 'all'; btnRepeat.textContent = '🔁'; btnRepeat.classList.add('active'); showToast(t('repAll'));
       }
     });
     btnSpeed.addEventListener('click', () => {
@@ -2875,7 +3277,7 @@
     });
     thSeekBar.addEventListener('click', (e) => e.stopPropagation());
     thSeekBar.addEventListener('input', () => {
-      if (houseSyncOn) { showToast('同時再生中は共通ラジオ進行よ（OFFで自由にシークOK）'); return; }
+      if (houseSyncOn) { showToast(t('radioLockedSeek')); return; }
       seeking = true;
       wakeTheaterHud();
       const pct = thSeekBar.value / 10;
@@ -2912,7 +3314,7 @@
       e.stopPropagation();
       theaterFitCover = !theaterFitCover;
       theaterEl.classList.toggle('fit-cover', theaterFitCover);
-      thBtnFit.textContent = theaterFitCover ? '🖼 全体表示' : '🖼 全面フィット';
+      thBtnFit.textContent = theaterFitCover ? t('thFitCover') : t('thFitContain');
       wakeTheaterHud();
     });
     thPlay.addEventListener('click', (e) => {
@@ -2924,14 +3326,14 @@
     });
     thPrev.addEventListener('click', (e) => {
       e.stopPropagation();
-      if (houseSyncOn) { showToast('同時再生中は共通ラジオ進行よ（OFFで自由に曲送りOK）'); return; }
+      if (houseSyncOn) { showToast(t('radioLockedSkip')); return; }
       if (audio.currentTime > 3) { audio.currentTime = 0; syncMediaPosition(); }
       else nextTrack(-1);
       wakeTheaterHud();
     });
     thNext.addEventListener('click', (e) => {
       e.stopPropagation();
-      if (houseSyncOn) { showToast('同時再生中は共通ラジオ進行よ（OFFで自由に曲送りOK）'); return; }
+      if (houseSyncOn) { showToast(t('radioLockedSkip')); return; }
       nextTrack(1);
       wakeTheaterHud();
     });
@@ -2940,13 +3342,13 @@
     theaterEl.addEventListener('touchstart', wakeTheaterHud, { passive: true });
     document.addEventListener('keydown', (e) => handlePlayerKeydown(e, false));
     btnClearCache.addEventListener('click', async () => {
-      if (!confirm('端末に保存したオフライン音源キャッシュを削除する？（またWi-Fiで再保存できるわよ）')) return;
+      if (!confirm(t('confirmClear'))) return;
       await dbClear();
       cachedAudioIds.clear();
       coverUrlCache.clear();
       updateOfflineBanner();
       renderList();
-      showToast('🗑 オフラインキャッシュを削除したわ');
+      showToast(t('clearedToast'));
     });
     btnLock.addEventListener('click', () => {
       audio.pause();
@@ -2956,7 +3358,7 @@
       lockScreen.classList.remove('hidden');
     });
     document.getElementById('btnGuide').addEventListener('click', () => {
-      alert('📱 ホーム画面に追加してアプリ化する方法：\n\n【Android (Chrome)】\n右上の「︙」メニュー →「ホーム画面に追加（アプリをインストール）」\n\n【iPhone (Safari)】\n下の共有ボタン（□↑）→「ホーム画面に追加」\n\n※Wi-Fiで「全曲をオフライン保存」しておけば、外でもギガ消費0GB＆ロック画面再生できるわよ！');
+      alert(t('guideAlert'));
     });
 
     // Bluetooth AVRCP / Media Session Full Support
@@ -3253,6 +3655,7 @@
     }
     requestAnimationFrame(drawWave);
 
+    applyDeckLanguage(deckLang, false);
     // Auto-unlock if passcode was remembered on this device
     (async () => {
       const savedPass = localStorage.getItem(LS_PASS);

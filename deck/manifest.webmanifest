@@ -1,7 +1,7 @@
 {
-  "name": "TSUMUGI // RESONANCE DECK",
+  "name": "TSUMUGI // SECRET DECK",
   "short_name": "TSUMUGI",
-  "description": "Private Offline Music Player for Project RESONANCE",
+  "description": "Subscriber-Only Secret Music Deck for Project RESONANCE",
   "id": "/deck/",
   "start_url": "/deck/",
   "scope": "/deck/",
