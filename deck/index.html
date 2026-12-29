@@ -2572,10 +2572,10 @@
         btnSpeed.textContent = '1.0x';
         syncTheaterInfo();
         await calibrateServerClock();
-        const t = computeHouseSyncTarget();
-        const tr = t && manifest ? manifest.tracks[t.idx] : null;
+        const target = computeHouseSyncTarget();
+        const tr = target && manifest ? manifest.tracks[target.idx] : null;
         showToast(tr
-          ? t('radioOnToast', tr.num, tr.title, fmtTime(t.offset))
+          ? t('radioOnToast', tr.num, tr.title, fmtTime(target.offset))
           : t('radioOnFallback'));
         await alignToHouseSync(true);
         houseSyncTimer = setInterval(() => {
@@ -2979,7 +2979,7 @@
         }
 
         requestWakeLock();
-        stageBadge.textContent = houseSyncOn ? `${tr.chapter} // HOUSE SYNC` : `${tr.chapter} // RESONATING`;
+        stageBadge.textContent = houseSyncOn ? `${tr.chapter} // LIVE RADIO` : `${tr.chapter} // RESONATING`;
         document.title = `${tr.title} — TSUMUGI`;
 
         if ('mediaSession' in navigator) {
