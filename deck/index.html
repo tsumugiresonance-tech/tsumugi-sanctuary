@@ -1771,6 +1771,10 @@
     let houseSyncOn = false;
     let houseSyncTimer = null;
     let radioAlignInFlight = false;
+    let playInProgress = false;
+    let playSeq = 0;
+    let lastEndedFromIdx = -1;
+    let lastEndedAtMs = 0;
     let serverClockOffsetMs = 0;
     let audioUnlocked = false;
     // Tiny valid silent WAV to unlock HTML5 Audio synchronously inside user gesture on Silk/Safari
@@ -1853,7 +1857,12 @@
       let acc = 0;
       for (let i = 0; i < durs.length; i++) {
         if (nowSec < acc + durs[i] || i === durs.length - 1) {
-          return { idx: i, offset: Math.max(0, Math.min(durs[i] - 0.5, nowSec - acc)), total, count: durs.length };
+          const offset = Math.max(0, nowSec - acc);
+          // If less than 2 seconds remain in this track, step cleanly to the start of the next track
+          if (durs[i] - offset < 2.0) {
+            return { idx: (i + 1) % durs.length, offset: 0, total, count: durs.length };
+          }
+          return { idx: i, offset, total, count: durs.length };
         }
         acc += durs[i];
       }
@@ -2562,25 +2571,32 @@
 
     async function alignToHouseSync(forcePlay = false, isPeriodicCheck = false) {
       if (!houseSyncOn || !manifest || !manifest.tracks.length) return;
-      if (radioAlignInFlight) return;
+      if (radioAlignInFlight || playInProgress) return;
       const target = computeHouseSyncTarget();
       if (!target) return;
+
+      // Never rewind back to a track that just finished playing within the last 25 seconds!
+      if (target.idx === lastEndedFromIdx && (Date.now() - lastEndedAtMs) < 25000) {
+        return;
+      }
 
       const hasAudio = Boolean(audio.src && audio.src !== SILENT_WAV);
       const curTime = audio.currentTime || 0;
       const curDur = (isFinite(audio.duration) && audio.duration > 1) ? audio.duration : 0;
 
       // During gentle periodic checks while playing normally, NEVER cut off track boundaries or cause jitter!
-      if (isPeriodicCheck && hasAudio && !audio.paused && curDur > 0) {
-        const nearEnd = (curDur - curTime) < 20;
-        const nearStart = curTime < 15;
-        if (nearEnd || nearStart) return;
+      if (isPeriodicCheck) {
+        if (!hasAudio || audio.paused) return;
+        if (curDur > 0) {
+          const nearEnd = (curDur - curTime) < 20;
+          const nearStart = curTime < 15;
+          if (nearEnd || nearStart) return;
+        }
         if (currentIdx !== target.idx) {
-          // Only jump tracks if we are genuinely way behind/ahead (e.g. after device sleep > 20s into another track)
           const nextExpected = (currentIdx + 1) % manifest.tracks.length;
-          if (target.idx === nextExpected && target.offset < 20) return;
+          if (target.idx === nextExpected && target.offset < 25) return;
           const prevExpected = (currentIdx - 1 + manifest.tracks.length) % manifest.tracks.length;
-          if (target.idx === prevExpected && (parseDurationSec(manifest.tracks[prevExpected]) - target.offset) < 20) return;
+          if (target.idx === prevExpected) return;
         }
       }
 
@@ -2983,6 +2999,8 @@
     async function playIndex(idx, useLiveSyncOffset = false) {
       const tr = manifest.tracks[idx];
       if (!tr) return;
+      const mySeq = ++playSeq;
+      playInProgress = true;
       currentIdx = idx;
       resetEqDynamics();
       stageTitle.textContent = tr.title;
@@ -2991,45 +3009,82 @@
       stageBadge.textContent = cachedAudioIds.has(trackKey(tr)) ? `${tr.chapter} // OFFLINE` : 'LOADING...';
       renderList();
 
-      const cov = await getCoverUrl(tr);
-      stageCover.src = cov;
-      ambientImg.style.backgroundImage = `url('${cov}')`;
-      syncTheaterInfo();
+      let tempMuted = false;
+      const restoreMute = () => {
+        if (tempMuted) {
+          audio.muted = false;
+          tempMuted = false;
+        }
+      };
 
       try {
+        const cov = await getCoverUrl(tr);
+        if (mySeq !== playSeq) return;
+        stageCover.src = cov;
+        ambientImg.style.backgroundImage = `url('${cov}')`;
+        syncTheaterInfo();
+
         const blob = await getAudioBlob(tr);
+        if (mySeq !== playSeq) return;
+
+        // Cleanly stop previous track before swapping src so zero residual audio leaks
+        try { audio.pause(); } catch {}
         if (activeAudioUrl) URL.revokeObjectURL(activeAudioUrl);
         activeAudioUrl = URL.createObjectURL(blob);
+
+        // Pre-compute whether we need an offset seek so we can mute during the brief 0:00 -> targetSec jump
+        const preTarget = (useLiveSyncOffset && houseSyncOn) ? computeHouseSyncTarget() : null;
+        const needsOffsetSeek = Boolean(preTarget && preTarget.idx === idx && preTarget.offset > 1.0);
+        if (needsOffsetSeek && !audio.muted) {
+          audio.muted = true;
+          tempMuted = true;
+        }
+
         audio.src = activeAudioUrl;
         audio.load();
         audio.playbackRate = houseSyncOn ? 1.0 : speeds[speedIdx];
 
-        // Start playback FIRST (required by mobile Safari / WebViews so metadata loads and seek sticks)
+        let initialSeekApplied = false;
+        const applyLiveSeekAndUnmute = () => {
+          if (mySeq !== playSeq) { restoreMute(); return; }
+          if (!needsOffsetSeek || initialSeekApplied || !houseSyncOn || currentIdx !== idx) {
+            if (!needsOffsetSeek) restoreMute();
+            return;
+          }
+          if (isFinite(audio.duration) && audio.duration > 1) {
+            initialSeekApplied = true;
+            const fresh = computeHouseSyncTarget();
+            const offset = (fresh && fresh.idx === idx) ? fresh.offset : (preTarget ? preTarget.offset : 0);
+            const targetSec = Math.min(offset, Math.max(0, audio.duration - 1.5));
+            if (Math.abs((audio.currentTime || 0) - targetSec) > 0.6) {
+              const onSeeked = () => { restoreMute(); };
+              audio.addEventListener('seeked', onSeeked, { once: true });
+              setTimeout(restoreMute, 350);
+              try { audio.currentTime = targetSec; } catch { restoreMute(); }
+            } else {
+              restoreMute();
+            }
+          }
+        };
+
+        if (needsOffsetSeek) {
+          audio.addEventListener('loadedmetadata', applyLiveSeekAndUnmute, { once: true });
+          audio.addEventListener('canplay', applyLiveSeekAndUnmute, { once: true });
+          audio.addEventListener('playing', applyLiveSeekAndUnmute, { once: true });
+        }
+
+        // Start playback (mobile Safari / WebViews require play() inside/after gesture)
         ensureAudioAnalyser();
         await audio.play();
+        if (mySeq !== playSeq) { restoreMute(); return; }
         audioUnlocked = true;
+        if (needsOffsetSeek) {
+          applyLiveSeekAndUnmute();
+          setTimeout(restoreMute, 700);
+        }
+
         // Pre-decode precision multi-band audio envelope in background (universal fallback so NO track ever desyncs!)
         buildAudioEnvelope(blob, trackKey(tr));
-
-        if (useLiveSyncOffset && houseSyncOn) {
-          let initialSeekApplied = false;
-          const seekToLiveOnce = () => {
-            if (initialSeekApplied || !houseSyncOn || currentIdx !== idx) return;
-            const fresh = computeHouseSyncTarget();
-            if (!fresh || fresh.idx !== idx) return;
-            if (isFinite(audio.duration) && audio.duration > 1) {
-              initialSeekApplied = true;
-              const targetSec = Math.min(fresh.offset, Math.max(0, audio.duration - 1.0));
-              if (Math.abs((audio.currentTime || 0) - targetSec) > 0.8) {
-                try { audio.currentTime = targetSec; } catch {}
-              }
-            }
-          };
-          seekToLiveOnce();
-          audio.addEventListener('loadedmetadata', seekToLiveOnce, { once: true });
-          audio.addEventListener('canplay', seekToLiveOnce, { once: true });
-          audio.addEventListener('playing', seekToLiveOnce, { once: true });
-        }
 
         requestWakeLock();
         stageBadge.textContent = houseSyncOn ? `${tr.chapter} // LIVE RADIO` : `${tr.chapter} // RESONATING`;
@@ -3047,10 +3102,14 @@
         syncTheaterInfo();
         renderList();
       } catch (e) {
+        restoreMute();
+        if (mySeq !== playSeq) return;
         stageBadge.textContent = 'TAP PLAY ▶';
         showToast(e && e.name === 'NotAllowedError'
           ? t('tapPlayStart')
           : (e.message || t('audioLoadFail')));
+      } finally {
+        if (mySeq === playSeq) playInProgress = false;
       }
     }
 
@@ -3264,15 +3323,13 @@
     });
     audio.addEventListener('ratechange', syncMediaPosition);
     audio.addEventListener('ended', () => {
+      if (playInProgress) return;
       if (houseSyncOn) {
-        const target = computeHouseSyncTarget();
+        lastEndedFromIdx = currentIdx;
+        lastEndedAtMs = Date.now();
         const nextIdx = (currentIdx + 1) % manifest.tracks.length;
-        // Never rewind back into the last 2 seconds of the song that just finished; glide cleanly into the next track!
-        if (target && target.idx !== currentIdx && target.idx !== nextIdx) {
-          alignToHouseSync(true, false);
-        } else {
-          playIndex(nextIdx, false);
-        }
+        // Always glide cleanly into the next track from 0:00 — never jump back into the track that just ended!
+        playIndex(nextIdx, false);
       } else if (repeatMode === 'one') {
         audio.currentTime = 0;
         audio.play();
