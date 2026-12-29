@@ -10,7 +10,7 @@
   <meta name="apple-mobile-web-app-title" content="TSUMUGI" />
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
-  <title>TSUMUGI // SECRET DECK</title>
+  <title>TSUMUGI // HOME DECK</title>
   <style>
     :root {
       --bg: #090b13;
@@ -38,197 +38,55 @@
     }
 
     /* Ambient */
-    .ambient {
-      position: fixed;
-      inset: 0;
-      z-index: 0;
-      pointer-events: none;
-      overflow: hidden;
-    }
+    .ambient { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
     .ambient-img {
-      position: absolute;
-      inset: -12%;
-      background-size: cover;
-      background-position: center;
+      position: absolute; inset: -12%;
+      background-size: cover; background-position: center;
       filter: blur(70px) saturate(1.4) brightness(0.28);
       transition: background-image 0.8s ease;
     }
-    .orb {
-      position: absolute;
-      border-radius: 50%;
-      filter: blur(90px);
-      opacity: 0.22;
-    }
+    .orb { position: absolute; border-radius: 50%; filter: blur(90px); opacity: 0.22; }
     .orb-a { width: 320px; height: 320px; background: var(--cyan); top: -80px; left: -60px; }
     .orb-b { width: 300px; height: 300px; background: var(--coral); bottom: -80px; right: -60px; }
 
-    /* Lock Screen */
+    /* Minimal Lock Screen */
     .lock-screen {
-      position: fixed;
-      inset: 0;
-      z-index: 100;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
+      position: fixed; inset: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: center; padding: 20px;
       background: radial-gradient(circle at top, rgba(24, 30, 52, 0.92), rgba(9, 11, 19, 0.98));
       backdrop-filter: blur(26px);
     }
     .lock-screen.hidden { display: none; }
     .lock-box {
-      position: relative;
-      width: 100%;
-      max-width: 420px;
-      background: var(--surface-hi);
-      border: 1px solid var(--border);
-      border-radius: 26px;
-      padding: 28px 24px 22px;
-      text-align: center;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
+      width: 100%; max-width: 360px;
+      background: var(--surface-hi); border: 1px solid var(--border); border-radius: 24px;
+      padding: 28px 24px 24px; text-align: center;
+      display: flex; flex-direction: column; gap: 14px;
       box-shadow: 0 24px 64px rgba(0, 0, 0, 0.6);
     }
-    .lock-top-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: -2px;
-    }
-    .lock-back {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      font-size: 11.5px;
-      font-weight: 600;
-      color: var(--muted);
-      text-decoration: none;
-      padding: 5px 10px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: rgba(255, 255, 255, 0.04);
-    }
-    .lock-back:hover { color: var(--text); border-color: var(--border-glow); }
-    .lock-badge {
-      display: inline-block;
-      margin: -4px auto 0;
-      padding: 3px 11px;
-      border-radius: 999px;
-      font-size: 10.5px;
-      font-weight: 700;
-      letter-spacing: 0.1em;
-      color: var(--gold);
-      background: rgba(255, 212, 121, 0.12);
-      border: 1px solid rgba(255, 212, 121, 0.34);
-    }
-    .lock-footer-box {
-      margin-top: 2px;
-      padding-top: 14px;
-      border-top: 1px solid rgba(255, 255, 255, 0.08);
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      text-align: left;
-    }
-    .lock-hint-title {
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--cyan);
-    }
-    .lock-hint-text {
-      font-size: 11.5px;
-      color: var(--muted);
-      line-height: 1.55;
-    }
-    .lock-sub-btn {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      width: 100%;
-      padding: 10px 14px;
-      border-radius: 12px;
-      background: linear-gradient(135deg, rgba(255, 212, 121, 0.16), rgba(255, 165, 144, 0.16));
-      border: 1px solid rgba(255, 212, 121, 0.38);
-      color: #ffe8ad;
-      font-size: 12px;
-      font-weight: 700;
-      text-decoration: none;
-      transition: transform 0.15s ease, border-color 0.2s ease;
-    }
-    .lock-sub-btn:hover { transform: translateY(-1px); border-color: var(--gold); }
-    .deck-footnote {
-      text-align: center;
-      font-size: 11px;
-      color: rgba(152, 164, 196, 0.72);
-      padding: 4px 10px 8px;
-      line-height: 1.5;
-    }
-    .chip-link {
-      text-decoration: none;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-    }
     .lock-icon {
-      width: 72px;
-      height: 72px;
-      border-radius: 20px;
-      margin: 0 auto;
-      object-fit: cover;
+      width: 68px; height: 68px; border-radius: 18px; margin: 0 auto; object-fit: cover;
       border: 2px solid rgba(138, 204, 232, 0.45);
-      box-shadow: 0 0 28px rgba(138, 204, 232, 0.3);
+      box-shadow: 0 0 24px rgba(138, 204, 232, 0.28);
     }
-    .lock-title {
-      font-size: 20px;
-      font-weight: 700;
-      letter-spacing: 0.06em;
-    }
-    .lock-sub {
-      font-size: 12.5px;
-      color: var(--muted);
-      line-height: 1.55;
-    }
+    .lock-title { font-size: 18px; font-weight: 800; letter-spacing: 0.06em; }
     .pass-input {
-      width: 100%;
-      padding: 14px 16px;
-      border-radius: 14px;
-      border: 1px solid var(--border);
-      background: rgba(255, 255, 255, 0.06);
-      color: var(--text);
-      font-size: 16px;
-      text-align: center;
-      letter-spacing: 0.12em;
-      outline: none;
+      width: 100%; padding: 13px 16px; border-radius: 13px;
+      border: 1px solid var(--border); background: rgba(255, 255, 255, 0.06);
+      color: var(--text); font-size: 16px; text-align: center; letter-spacing: 0.1em; outline: none;
     }
     .pass-input:focus { border-color: var(--cyan); }
     .remember-row {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      font-size: 12.5px;
-      color: var(--muted);
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      font-size: 12.5px; color: var(--muted);
     }
     .unlock-btn {
-      width: 100%;
-      padding: 14px;
-      border: none;
-      border-radius: 14px;
-      background: var(--grad);
-      color: #090b13;
-      font-size: 15px;
-      font-weight: 800;
-      cursor: pointer;
-      box-shadow: 0 10px 26px rgba(138, 204, 232, 0.3);
+      width: 100%; padding: 13px; border: none; border-radius: 13px;
+      background: var(--grad); color: #090b13; font-size: 14.5px; font-weight: 800; cursor: pointer;
+      box-shadow: 0 10px 26px rgba(138, 204, 232, 0.28);
     }
     .unlock-btn:disabled { opacity: 0.6; cursor: wait; }
-    .lock-err {
-      font-size: 12.5px;
-      color: var(--coral);
-      min-height: 18px;
-    }
+    .lock-err { font-size: 12.5px; color: var(--coral); min-height: 18px; }
     @keyframes shake {
       0%, 100% { transform: translateX(0); }
       20%, 60% { transform: translateX(-8px); }
@@ -238,892 +96,345 @@
 
     /* App Container */
     .app {
-      position: relative;
-      z-index: 2;
-      max-width: 1080px;
-      margin: 0 auto;
-      padding: calc(14px + env(safe-area-inset-top, 0px)) 16px 36px;
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
+      position: relative; z-index: 2; max-width: 1080px; margin: 0 auto;
+      padding: calc(14px + env(safe-area-inset-top, 0px)) 16px 32px;
+      display: flex; flex-direction: column; gap: 14px;
     }
     .app.hidden { display: none; }
 
     /* Top Bar */
     .topbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 10px;
-      padding: 12px 16px;
-      border-radius: 18px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      backdrop-filter: blur(20px);
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+      padding: 11px 16px; border-radius: 18px;
+      background: var(--surface); border: 1px solid var(--border); backdrop-filter: blur(20px);
     }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 11px;
-      min-width: 0;
-    }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
     .brand-dot {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
-      background: var(--grad);
-      display: grid;
-      place-items: center;
-      font-size: 16px;
-      color: #090b13;
-      flex-shrink: 0;
+      width: 32px; height: 32px; border-radius: 10px; background: var(--grad);
+      display: grid; place-items: center; font-size: 15px; color: #090b13; flex-shrink: 0;
     }
-    .brand-name {
-      font-size: 15px;
-      font-weight: 800;
-      letter-spacing: 0.05em;
-    }
-    .brand-tag {
-      font-size: 10.5px;
-      color: var(--cyan);
-      letter-spacing: 0.08em;
-    }
-    .top-btns {
-      display: flex;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
+    .brand-name { font-size: 15px; font-weight: 800; letter-spacing: 0.05em; }
+    .brand-tag { font-size: 10.5px; color: var(--cyan); letter-spacing: 0.06em; }
+    .top-btns { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; }
     .chip-btn {
-      appearance: none;
-      border: 1px solid var(--border);
-      background: rgba(255, 255, 255, 0.06);
-      color: var(--text);
-      padding: 7px 11px;
-      border-radius: 999px;
-      font-size: 11.5px;
-      font-weight: 600;
-      cursor: pointer;
+      appearance: none; border: 1px solid var(--border); background: rgba(255, 255, 255, 0.06);
+      color: var(--text); padding: 7px 11px; border-radius: 999px;
+      font-size: 11.5px; font-weight: 600; cursor: pointer;
+    }
+    .chip-btn:hover { border-color: var(--border-glow); }
+    .chip-btn.active-glow {
+      background: var(--grad); color: #090b13; border-color: transparent; font-weight: 800;
+      box-shadow: 0 0 16px rgba(138, 204, 232, 0.4);
     }
 
-    /* Offline Banner Card */
+    /* Compact Offline Bar */
     .offline-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 14px 16px;
-      backdrop-filter: blur(20px);
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+      padding: 11px 15px; backdrop-filter: blur(20px);
+      display: flex; flex-direction: column; gap: 8px;
     }
-    .offline-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
-    .offline-info {
-      font-size: 12.5px;
-      color: var(--muted);
-      line-height: 1.45;
-    }
+    .offline-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+    .offline-info { font-size: 12px; color: var(--muted); line-height: 1.45; }
     .offline-info strong { color: var(--text); }
     .offline-ok { color: var(--ok); font-weight: 700; }
-    .offline-actions {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
+    .offline-actions { display: flex; gap: 7px; flex-wrap: wrap; }
     .dl-btn {
-      appearance: none;
-      border: none;
-      background: var(--grad);
-      color: #090b13;
-      padding: 9px 15px;
-      border-radius: 999px;
-      font-size: 12.5px;
-      font-weight: 800;
-      cursor: pointer;
+      appearance: none; border: none; background: var(--grad); color: #090b13;
+      padding: 7px 14px; border-radius: 999px; font-size: 12px; font-weight: 800; cursor: pointer;
     }
     .dl-btn:disabled { opacity: 0.6; cursor: wait; }
-    .prog-wrap {
-      display: none;
-      flex-direction: column;
-      gap: 5px;
-    }
+    .prog-wrap { display: none; flex-direction: column; gap: 4px; }
     .prog-wrap.show { display: flex; }
-    .prog-bar-bg {
-      width: 100%;
-      height: 7px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.1);
-      overflow: hidden;
-    }
-    .prog-bar-fill {
-      height: 100%;
-      width: 0%;
-      background: var(--grad);
-      transition: width 0.25s ease;
-    }
-    .prog-text {
-      font-size: 11.5px;
-      color: var(--cyan);
-    }
+    .prog-bar-bg { width: 100%; height: 6px; border-radius: 999px; background: rgba(255, 255, 255, 0.1); overflow: hidden; }
+    .prog-bar-fill { height: 100%; width: 0%; background: var(--grad); transition: width 0.25s ease; }
+    .prog-text { font-size: 11px; color: var(--cyan); }
 
     /* Main Grid */
-    .grid {
-      display: grid;
-      grid-template-columns: minmax(310px, 430px) 1fr;
-      gap: 16px;
-      align-items: start;
-    }
+    .grid { display: grid; grid-template-columns: minmax(310px, 430px) 1fr; gap: 16px; align-items: start; }
     .grid > * { min-width: 0; max-width: 100%; }
-    .left-col {
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-      min-width: 0;
-    }
-    @media (max-width: 860px) {
-      .grid { grid-template-columns: minmax(0, 1fr); }
-    }
-
-    /* Lyrics Card (below Player) */
-    .lyrics-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 22px;
-      padding: 15px 18px;
-      backdrop-filter: blur(22px);
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.36);
-    }
-    .lyrics-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-    .lyrics-title {
-      font-size: 13.5px;
-      font-weight: 700;
-      color: var(--text);
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      min-width: 0;
-    }
-    .lyrics-title small {
-      font-size: 11px;
-      font-weight: 500;
-      color: var(--muted);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .lyrics-actions {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-shrink: 0;
-    }
-    .lyrics-body {
-      max-height: 360px;
-      overflow-y: auto;
-      padding: 10px 12px;
-      border-radius: 14px;
-      background: rgba(9, 11, 19, 0.48);
-      border: 1px solid rgba(255, 255, 255, 0.07);
-      font-size: 13.5px;
-      line-height: 1.85;
-      color: rgba(244, 247, 255, 0.92);
-      white-space: pre-wrap;
-      word-break: break-word;
-      scrollbar-width: thin;
-      scrollbar-color: rgba(138, 204, 232, 0.35) transparent;
-    }
-    .lyrics-body.large { font-size: 15.5px; line-height: 1.95; }
-    .lyrics-card.collapsed .lyrics-body { display: none; }
-    .lyric-sec {
-      display: inline-block;
-      margin: 10px 0 3px;
-      padding: 2px 9px;
-      border-radius: 999px;
-      font-size: 10.5px;
-      font-weight: 700;
-      letter-spacing: 0.06em;
-      color: var(--cyan);
-      background: rgba(138, 204, 232, 0.14);
-      border: 1px solid rgba(138, 204, 232, 0.28);
-    }
-    .lyric-sec:first-child { margin-top: 0; }
-    .lyric-line { display: block; }
-    .lyric-gap { display: block; height: 8px; }
-    .lyric-empty {
-      color: var(--muted);
-      font-size: 12.5px;
-      text-align: center;
-      padding: 18px 8px;
-    }
+    .left-col { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+    @media (max-width: 860px) { .grid { grid-template-columns: minmax(0, 1fr); } }
 
     /* Stage */
     .stage {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 24px;
-      padding: 18px;
-      backdrop-filter: blur(22px);
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 24px;
+      padding: 18px; backdrop-filter: blur(22px);
+      display: flex; flex-direction: column; gap: 14px;
       box-shadow: 0 18px 48px rgba(0, 0, 0, 0.45);
     }
     .cover-box {
-      position: relative;
-      width: 100%;
-      aspect-ratio: 16 / 10;
-      border-radius: 16px;
-      overflow: hidden;
-      background: #14192c;
-      border: 1px solid rgba(255, 255, 255, 0.12);
+      position: relative; width: 100%; aspect-ratio: 16 / 10; border-radius: 16px;
+      overflow: hidden; background: #14192c; border: 1px solid rgba(255, 255, 255, 0.12);
+      cursor: pointer;
     }
-    .cover-box img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      object-position: center 22%;
-      display: block;
-    }
+    .cover-box img { width: 100%; height: 100%; object-fit: cover; object-position: center 22%; display: block; }
     .cover-grad {
-      position: absolute;
-      inset: 0;
+      position: absolute; inset: 0;
       background: linear-gradient(180deg, rgba(9, 11, 19, 0.05) 0%, rgba(9, 11, 19, 0.72) 100%);
       pointer-events: none;
     }
     .badge-top {
-      position: absolute;
-      top: 10px;
-      left: 10px;
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 10.5px;
-      font-weight: 700;
-      background: rgba(9, 11, 19, 0.72);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      color: var(--cyan);
+      position: absolute; top: 10px; left: 10px; padding: 4px 10px; border-radius: 999px;
+      font-size: 10.5px; font-weight: 700; background: rgba(9, 11, 19, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.16); color: var(--cyan);
     }
-    .eq-canvas {
-      position: absolute;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      width: 100%;
-      height: 58px;
-      pointer-events: none;
+    .fs-quick-btn, .pip-quick-btn {
+      position: absolute; top: 10px; right: 10px; width: 34px; height: 34px; border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.22); background: rgba(9, 11, 19, 0.68);
+      color: var(--text); font-size: 16px; display: grid; place-items: center;
+      cursor: pointer; backdrop-filter: blur(10px); z-index: 4;
     }
-    .now-title {
-      font-size: 20px;
-      font-weight: 700;
-      line-height: 1.25;
-    }
-    .now-sub {
-      font-size: 12px;
-      color: var(--muted);
-      margin-top: 2px;
-    }
+    .pip-quick-btn { right: 50px; font-size: 15px; }
+    .fs-quick-btn:hover, .pip-quick-btn:hover { border-color: var(--cyan); color: var(--cyan); }
+    .pip-quick-btn.pip-on { background: var(--grad); color: #090b13; border-color: transparent; }
+    .eq-canvas { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 58px; pointer-events: none; }
+    .now-title { font-size: 19px; font-weight: 700; line-height: 1.28; }
+    .now-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
 
     /* Seek */
     .seek {
-      -webkit-appearance: none;
-      width: 100%;
-      height: 6px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.16);
-      outline: none;
+      -webkit-appearance: none; width: 100%; height: 6px; border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16); outline: none; cursor: pointer;
     }
     .seek::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      width: 16px;
-      height: 16px;
-      border-radius: 50%;
-      background: #fff;
-      box-shadow: 0 0 12px rgba(138, 204, 232, 0.9);
+      -webkit-appearance: none; width: 16px; height: 16px; border-radius: 50%;
+      background: #fff; box-shadow: 0 0 12px rgba(138, 204, 232, 0.9);
     }
     .times {
-      display: flex;
-      justify-content: space-between;
-      font-size: 11.5px;
-      color: var(--muted);
-      font-variant-numeric: tabular-nums;
-      margin-top: 4px;
+      display: flex; justify-content: space-between; font-size: 11.5px; color: var(--muted);
+      font-variant-numeric: tabular-nums; margin-top: 4px;
     }
 
     /* Controls */
-    .controls {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      width: 100%;
-    }
+    .controls { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; }
     .c-btn {
-      appearance: none;
-      border: 1px solid var(--border);
-      background: rgba(255, 255, 255, 0.06);
-      color: var(--text);
-      width: 42px;
-      height: 42px;
-      border-radius: 50%;
-      display: grid;
-      place-items: center;
-      font-size: 15px;
-      cursor: pointer;
-      flex-shrink: 0;
+      appearance: none; border: 1px solid var(--border); background: rgba(255, 255, 255, 0.06);
+      color: var(--text); width: 42px; height: 42px; border-radius: 50%;
+      display: grid; place-items: center; font-size: 15px; cursor: pointer; flex-shrink: 0;
     }
-    .c-btn.active {
-      background: var(--cyan);
-      color: #090b13;
-      border-color: transparent;
-    }
+    .c-btn.active { background: var(--cyan); color: #090b13; border-color: transparent; }
     .c-play {
-      width: 58px;
-      height: 58px;
-      font-size: 22px;
-      border: none;
-      background: var(--grad);
-      color: #090b13;
-      box-shadow: 0 8px 24px rgba(138, 204, 232, 0.35);
+      width: 56px; height: 56px; font-size: 22px; border: none;
+      background: var(--grad); color: #090b13; box-shadow: 0 8px 24px rgba(138, 204, 232, 0.35);
     }
-    @media (max-width: 520px) {
-      .app { padding: calc(12px + env(safe-area-inset-top, 0px)) 12px 32px; }
-      .stage, .plist { padding: 14px; border-radius: 20px; }
-      .controls { gap: 6px; }
-      .c-btn { width: 36px; height: 36px; font-size: 14px; }
-      .c-play { width: 50px; height: 50px; font-size: 20px; }
-      .search { width: 128px; }
+    .key-hint {
+      text-align: center; padding-top: 6px; border-top: 1px solid var(--border);
+      font-size: 11px; color: var(--muted);
     }
-    .mini-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding-top: 6px;
-      border-top: 1px solid var(--border);
-      font-size: 11.5px;
-      color: var(--muted);
+
+    /* Lyrics Card */
+    .lyrics-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 22px;
+      padding: 15px 18px; backdrop-filter: blur(22px);
+      display: flex; flex-direction: column; gap: 10px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.36);
     }
+    .lyrics-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .lyrics-title {
+      font-size: 13.5px; font-weight: 700; color: var(--text);
+      display: flex; align-items: center; gap: 7px; min-width: 0;
+    }
+    .lyrics-title small {
+      font-size: 11px; font-weight: 500; color: var(--muted);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .lyrics-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .lyrics-body {
+      max-height: 360px; overflow-y: auto; padding: 10px 12px; border-radius: 14px;
+      background: rgba(9, 11, 19, 0.48); border: 1px solid rgba(255, 255, 255, 0.07);
+      font-size: 13.5px; line-height: 1.85; color: rgba(244, 247, 255, 0.92);
+      white-space: pre-wrap; word-break: break-word;
+      scrollbar-width: thin; scrollbar-color: rgba(138, 204, 232, 0.35) transparent;
+    }
+    .lyrics-body.large { font-size: 15.5px; line-height: 1.95; }
+    .lyrics-card.collapsed .lyrics-body { display: none; }
+    .lyric-sec {
+      display: inline-block; margin: 10px 0 3px; padding: 2px 9px; border-radius: 999px;
+      font-size: 10.5px; font-weight: 700; letter-spacing: 0.06em; color: var(--cyan);
+      background: rgba(138, 204, 232, 0.14); border: 1px solid rgba(138, 204, 232, 0.28);
+    }
+    .lyric-sec:first-child { margin-top: 0; }
+    .lyric-line { display: block; }
+    .lyric-gap { display: block; height: 8px; }
+    .lyric-empty { color: var(--muted); font-size: 12.5px; text-align: center; padding: 18px 8px; }
 
     /* Playlist */
     .plist {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 24px;
-      padding: 16px;
-      backdrop-filter: blur(22px);
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 24px;
+      padding: 16px; backdrop-filter: blur(22px); display: flex; flex-direction: column; gap: 10px;
     }
-    .plist-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
+    .plist-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
     .plist-title { font-size: 14px; font-weight: 700; }
     .search {
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 12px;
-      outline: none;
-      width: 155px;
+      background: rgba(255, 255, 255, 0.06); border: 1px solid var(--border); color: var(--text);
+      padding: 6px 12px; border-radius: 999px; font-size: 12px; outline: none; width: 155px;
     }
-    .rows {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
+    .rows { display: flex; flex-direction: column; gap: 6px; }
     .row {
-      display: grid;
-      grid-template-columns: 26px 48px 1fr auto;
-      align-items: center;
-      gap: 10px;
-      padding: 8px 10px;
-      border-radius: 13px;
-      background: rgba(255, 255, 255, 0.03);
-      border: 1px solid transparent;
-      cursor: pointer;
+      display: grid; grid-template-columns: 26px 48px 1fr auto; align-items: center; gap: 10px;
+      padding: 8px 10px; border-radius: 13px; background: rgba(255, 255, 255, 0.03);
+      border: 1px solid transparent; cursor: pointer;
     }
     .row.active {
       background: linear-gradient(90deg, rgba(138, 204, 232, 0.2), rgba(159, 168, 226, 0.12));
       border-color: var(--border-glow);
     }
-    .r-num {
-      font-size: 11.5px;
-      font-weight: 700;
-      color: var(--muted);
-      text-align: center;
-    }
+    .r-num { font-size: 11.5px; font-weight: 700; color: var(--muted); text-align: center; }
     .row.active .r-num { color: var(--cyan); }
-    .r-thumb {
-      width: 48px;
-      height: 32px;
-      border-radius: 7px;
-      object-fit: cover;
-      background: #1a2138;
-    }
+    .r-thumb { width: 48px; height: 32px; border-radius: 7px; object-fit: cover; background: #1a2138; }
     .r-info { min-width: 0; }
-    .r-title {
-      font-size: 13.5px;
-      font-weight: 600;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .r-meta {
-      font-size: 11px;
-      color: var(--muted);
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      margin-top: 2px;
-    }
-    .tag-off {
-      color: var(--ok);
-      font-size: 10px;
-      font-weight: 700;
-    }
-    .tag-net {
-      color: var(--muted);
-      font-size: 10px;
-    }
-    .r-dur {
-      font-size: 11.5px;
-      color: var(--muted);
-      font-variant-numeric: tabular-nums;
-    }
+    .r-title { font-size: 13.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .r-meta { font-size: 11px; color: var(--muted); display: flex; align-items: center; gap: 6px; margin-top: 2px; }
+    .tag-off { color: var(--ok); font-size: 10px; font-weight: 700; }
+    .tag-net { color: var(--muted); font-size: 10px; }
+    .r-dur { font-size: 11.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
 
     .toast {
-      position: fixed;
-      bottom: 24px;
-      left: 50%;
-      transform: translateX(-50%) translateY(18px);
-      background: rgba(18, 24, 42, 0.96);
-      border: 1px solid var(--border-glow);
-      color: var(--text);
-      padding: 9px 16px;
-      border-radius: 999px;
-      font-size: 12.5px;
-      opacity: 0;
-      pointer-events: none;
-      transition: all 0.22s ease;
-      z-index: 200;
-      white-space: nowrap;
+      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(18px);
+      background: rgba(18, 24, 42, 0.96); border: 1px solid var(--border-glow); color: var(--text);
+      padding: 9px 16px; border-radius: 999px; font-size: 12.5px;
+      opacity: 0; pointer-events: none; transition: all 0.22s ease; z-index: 200; white-space: nowrap;
     }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-    /* Cover quick action buttons (PiP + Fullscreen) */
-    .fs-quick-btn, .pip-quick-btn {
-      position: absolute;
-      top: 10px;
-      right: 10px;
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      background: rgba(9, 11, 19, 0.68);
-      color: var(--text);
-      font-size: 16px;
-      display: grid;
-      place-items: center;
-      cursor: pointer;
-      backdrop-filter: blur(10px);
-      z-index: 4;
-    }
-    .pip-quick-btn { right: 50px; font-size: 15px; }
-    .fs-quick-btn:hover, .pip-quick-btn:hover { border-color: var(--cyan); color: var(--cyan); }
-    .pip-quick-btn.pip-on {
-      background: var(--grad);
-      color: #090b13;
-      border-color: transparent;
-      box-shadow: 0 0 14px rgba(138, 204, 232, 0.55);
-    }
-    .chip-btn.sync-on {
-      background: var(--grad);
-      color: #090b13;
-      border-color: transparent;
-      font-weight: 800;
-      box-shadow: 0 0 18px rgba(138, 204, 232, 0.45);
-    }
-
-    /* Theater Fullscreen Showcase Overlay (Optimized for Desktop / Tablet / Phone / Smart Display) */
+    /* Theater Fullscreen Showcase Overlay */
     .theater {
-      position: fixed;
-      inset: 0;
-      z-index: 500;
-      background: #060810;
-      display: none;
-      flex-direction: column;
-      justify-content: space-between;
-      overflow: hidden;
-      user-select: none;
-      -webkit-user-select: none;
+      position: fixed; inset: 0; z-index: 500; background: #060810;
+      display: none; flex-direction: column; justify-content: space-between;
+      overflow: hidden; user-select: none; -webkit-user-select: none;
     }
     .theater.open { display: flex; }
     .th-bg {
-      position: absolute;
-      inset: -10%;
-      background-size: cover;
-      background-position: center;
-      filter: blur(44px) saturate(1.45) brightness(0.38);
-      transform: scale(1.1);
-      transition: background-image 0.9s ease;
-      pointer-events: none;
+      position: absolute; inset: -10%; background-size: cover; background-position: center;
+      filter: blur(44px) saturate(1.45) brightness(0.38); transform: scale(1.1);
+      transition: background-image 0.9s ease; pointer-events: none;
     }
     .th-art-wrap {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
       pointer-events: none;
     }
     .th-art {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
+      width: 100%; height: 100%; object-fit: contain;
       transition: opacity 0.45s ease, filter 0.45s ease, transform 0.55s ease;
       filter: drop-shadow(0 18px 48px rgba(0, 0, 0, 0.7));
     }
-    .theater.fit-cover .th-art {
-      object-fit: cover;
-    }
-    .theater.lyrics-full .th-art {
-      filter: blur(18px) brightness(0.36) saturate(1.25);
-      transform: scale(1.06);
-    }
-    /* Theater Lyrics Overlay & Fullscreen Focus */
+    .theater.fit-cover .th-art { object-fit: cover; }
+    .theater.lyrics-full .th-art { filter: blur(18px) brightness(0.36) saturate(1.25); transform: scale(1.06); }
+
     .th-lyrics-stage {
-      position: relative;
-      z-index: 9;
-      flex: 1 1 auto;
-      min-height: 0;
-      display: none;
-      align-items: center;
-      justify-content: flex-end;
-      padding: 6px 26px;
-      pointer-events: none;
+      position: relative; z-index: 9; flex: 1 1 auto; min-height: 0;
+      display: none; align-items: center; justify-content: flex-end; padding: 6px 26px; pointer-events: none;
     }
     .theater.lyrics-overlay .th-lyrics-stage,
-    .theater.lyrics-full .th-lyrics-stage {
-      display: flex;
-    }
-    .theater.lyrics-full .th-lyrics-stage {
-      justify-content: center;
-      padding: 8px 24px;
-    }
+    .theater.lyrics-full .th-lyrics-stage { display: flex; }
+    .theater.lyrics-full .th-lyrics-stage { justify-content: center; padding: 8px 24px; }
     .th-lyrics-panel {
-      pointer-events: auto;
-      width: min(440px, 46vw);
-      max-height: 100%;
-      height: 100%;
-      display: flex;
-      flex-direction: column;
-      border-radius: 20px;
-      background: rgba(8, 11, 22, 0.44);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.42);
-      overflow: hidden;
+      pointer-events: auto; width: min(440px, 46vw); max-height: 100%; height: 100%;
+      display: flex; flex-direction: column; border-radius: 20px;
+      background: rgba(8, 11, 22, 0.44); border: 1px solid rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.42); overflow: hidden;
       transition: width 0.35s ease, background 0.35s ease, border-color 0.35s ease;
     }
     .theater.lyrics-full .th-lyrics-panel {
-      width: min(860px, 94vw);
-      background: rgba(8, 11, 22, 0.28);
-      border-color: rgba(138, 204, 232, 0.22);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      box-shadow: none;
+      width: min(860px, 94vw); background: rgba(8, 11, 22, 0.28);
+      border-color: rgba(138, 204, 232, 0.22); backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px); box-shadow: none;
     }
     .th-lyrics-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 8px 14px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-      font-size: 11.5px;
-      color: var(--cyan);
-      font-weight: 700;
-      letter-spacing: 0.05em;
-      flex-shrink: 0;
-      transition: opacity 0.35s ease;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 8px 14px; border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 11.5px; color: var(--cyan); font-weight: 700; letter-spacing: 0.05em;
+      flex-shrink: 0; transition: opacity 0.35s ease;
     }
-    .theater.hud-idle .th-lyrics-bar {
-      opacity: 0.22;
-    }
+    .theater.hud-idle .th-lyrics-bar { opacity: 0.22; }
     .th-lyrics-bar:hover { opacity: 1 !important; }
-    .th-lyrics-mini-btns {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
+    .th-lyrics-mini-btns { display: flex; align-items: center; gap: 6px; }
     .th-mini-chip {
-      appearance: none;
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      background: rgba(9, 11, 19, 0.55);
-      color: var(--text);
-      padding: 3px 9px;
-      border-radius: 999px;
-      font-size: 10.5px;
-      font-weight: 700;
-      cursor: pointer;
+      appearance: none; border: 1px solid rgba(255, 255, 255, 0.18); background: rgba(9, 11, 19, 0.55);
+      color: var(--text); padding: 3px 9px; border-radius: 999px; font-size: 10.5px; font-weight: 700; cursor: pointer;
     }
-    .th-mini-chip.on {
-      background: rgba(138, 204, 232, 0.24);
-      border-color: var(--cyan);
-      color: #fff;
-    }
+    .th-mini-chip.on { background: rgba(138, 204, 232, 0.24); border-color: var(--cyan); color: #fff; }
     .th-lyrics-scroll {
-      flex: 1 1 auto;
-      overflow-y: auto;
-      padding: 20px 22px 36px;
-      font-size: clamp(14px, 1.45vw, 17px);
-      line-height: 1.95;
-      color: rgba(248, 251, 255, 0.96);
+      flex: 1 1 auto; overflow-y: auto; padding: 20px 22px 36px;
+      font-size: clamp(14px, 1.45vw, 17px); line-height: 1.95; color: rgba(248, 251, 255, 0.96);
       text-shadow: 0 2px 10px rgba(0, 0, 0, 0.92), 0 0 22px rgba(6, 10, 22, 0.85);
-      user-select: text;
-      -webkit-user-select: text;
-      scrollbar-width: thin;
-      scrollbar-color: rgba(138, 204, 232, 0.38) transparent;
+      user-select: text; -webkit-user-select: text;
+      scrollbar-width: thin; scrollbar-color: rgba(138, 204, 232, 0.38) transparent;
       -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 7%, #000 92%, transparent 100%);
       mask-image: linear-gradient(180deg, transparent 0%, #000 7%, #000 92%, transparent 100%);
     }
-    .th-lyrics-inner {
-      will-change: transform;
-      transform: translate3d(0, 0, 0);
-    }
+    .th-lyrics-inner { will-change: transform; transform: translate3d(0, 0, 0); }
     .theater.lyrics-full .th-lyrics-scroll {
-      text-align: center;
-      font-size: clamp(17px, 2.35vw, 25px);
-      line-height: 2.08;
-      padding: 28px 28px 48px;
+      text-align: center; font-size: clamp(17px, 2.35vw, 25px); line-height: 2.08; padding: 28px 28px 48px;
     }
     .th-lyrics-scroll .lyric-sec {
-      margin: 14px 0 5px;
-      font-size: 11px;
-      background: rgba(138, 204, 232, 0.2);
-      border-color: rgba(138, 204, 232, 0.38);
-      text-shadow: none;
+      margin: 14px 0 5px; font-size: 11px;
+      background: rgba(138, 204, 232, 0.2); border-color: rgba(138, 204, 232, 0.38); text-shadow: none;
     }
-    .theater.lyrics-full .th-lyrics-scroll .lyric-sec {
-      font-size: 12px;
-      margin: 20px 0 8px;
+    .theater.lyrics-full .th-lyrics-scroll .lyric-sec { font-size: 12px; margin: 20px 0 8px; }
+    .theater.lyrics-full .th-eq-canvas { height: clamp(46px, 10vh, 84px); }
+
+    .th-vignette {
+      position: absolute; inset: 0; pointer-events: none;
+      background: linear-gradient(180deg, rgba(6, 8, 16, 0.65) 0%, rgba(6, 8, 16, 0) 24%, rgba(6, 8, 16, 0) 54%, rgba(6, 8, 16, 0.88) 100%);
     }
-    .theater.lyrics-full .th-eq-canvas {
-      height: clamp(46px, 10vh, 84px);
+    .th-top {
+      position: relative; z-index: 10; display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; padding: calc(14px + env(safe-area-inset-top, 0px)) 18px 10px;
+      transition: opacity 0.45s ease, transform 0.45s ease;
     }
+    .th-pill {
+      display: inline-flex; align-items: center; gap: 7px; padding: 6px 13px; border-radius: 999px;
+      font-size: 12px; font-weight: 700; letter-spacing: 0.06em;
+      background: rgba(9, 11, 19, 0.65); border: 1px solid rgba(255, 255, 255, 0.18);
+      color: var(--cyan); backdrop-filter: blur(12px);
+    }
+    .th-top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+    .th-btn {
+      appearance: none; border: 1px solid rgba(255, 255, 255, 0.22); background: rgba(9, 11, 19, 0.68);
+      color: var(--text); padding: 8px 13px; border-radius: 999px; font-size: 12.5px; font-weight: 700;
+      cursor: pointer; backdrop-filter: blur(12px);
+    }
+    .th-btn.active { background: var(--grad); color: #090b13; border-color: transparent; }
+    .th-bottom {
+      position: relative; z-index: 10; padding: 0 24px calc(18px + env(safe-area-inset-bottom, 0px));
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .th-eq-canvas { width: 100%; height: clamp(72px, 16vh, 130px); display: block; pointer-events: none; }
+    .th-meta-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+    .th-title { font-size: clamp(20px, 3.6vw, 34px); font-weight: 800; line-height: 1.2; text-shadow: 0 4px 20px rgba(0, 0, 0, 0.85); }
+    .th-sub { font-size: clamp(12px, 1.8vw, 15px); color: rgba(235, 242, 255, 0.82); margin-top: 3px; text-shadow: 0 2px 12px rgba(0, 0, 0, 0.85); }
+    .th-time { font-size: 13px; color: rgba(235, 242, 255, 0.85); font-variant-numeric: tabular-nums; text-shadow: 0 2px 10px rgba(0, 0, 0, 0.8); }
+    .th-seek-wrap { position: relative; width: 100%; height: 22px; display: flex; align-items: center; cursor: pointer; }
+    .th-prog-bg { position: relative; width: 100%; height: 5px; border-radius: 999px; background: rgba(255, 255, 255, 0.22); overflow: hidden; pointer-events: none; transition: height 0.15s ease; }
+    .th-seek-wrap:hover .th-prog-bg, .th-seek-wrap:active .th-prog-bg { height: 7px; }
+    .th-prog-fill { height: 100%; width: 0%; background: var(--grad); transition: width 0.12s linear; }
+    .th-seek { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; -webkit-appearance: none; appearance: none; background: transparent; outline: none; cursor: pointer; z-index: 2; }
+    .th-seek::-webkit-slider-thumb {
+      -webkit-appearance: none; width: 16px; height: 16px; border-radius: 50%; background: #fff;
+      box-shadow: 0 0 12px rgba(138, 204, 232, 0.95); transition: transform 0.15s ease, opacity 0.25s ease;
+    }
+    .th-seek::-moz-range-thumb { width: 16px; height: 16px; border: none; border-radius: 50%; background: #fff; box-shadow: 0 0 12px rgba(138, 204, 232, 0.95); }
+    .theater.hud-idle .th-seek::-webkit-slider-thumb, .theater.hud-idle .th-seek::-moz-range-thumb { opacity: 0; transform: scale(0.6); }
+    .th-controls { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 2px; transition: opacity 0.45s ease, transform 0.45s ease; }
+    .theater.hud-idle .th-top { opacity: 0; transform: translateY(-10px); pointer-events: none; }
+    .theater.hud-idle .th-controls { opacity: 0; transform: translateY(10px); pointer-events: none; }
+
     @media (max-width: 760px) {
       .th-lyrics-stage { justify-content: center; padding: 6px 12px; }
       .th-lyrics-panel { width: 100%; }
       .th-lyrics-scroll { padding: 14px 16px 28px; font-size: 14px; }
       .theater.lyrics-full .th-lyrics-scroll { font-size: 17px; }
     }
-    .th-vignette {
-      position: absolute;
-      inset: 0;
-      background:
-        linear-gradient(180deg, rgba(6, 8, 16, 0.65) 0%, rgba(6, 8, 16, 0.0) 24%, rgba(6, 8, 16, 0.0) 54%, rgba(6, 8, 16, 0.88) 100%);
-      pointer-events: none;
-    }
-    .th-top {
-      position: relative;
-      z-index: 10;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: calc(14px + env(safe-area-inset-top, 0px)) 18px 10px;
-      transition: opacity 0.45s ease, transform 0.45s ease;
-    }
-    .th-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      padding: 6px 13px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 700;
-      letter-spacing: 0.06em;
-      background: rgba(9, 11, 19, 0.65);
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      color: var(--cyan);
-      backdrop-filter: blur(12px);
-    }
-    .th-pill.live {
-      background: rgba(138, 204, 232, 0.22);
-      border-color: var(--cyan);
-      color: #fff;
-    }
-    .th-top-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-      justify-content: flex-end;
-    }
-    .th-btn {
-      appearance: none;
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      background: rgba(9, 11, 19, 0.68);
-      color: var(--text);
-      padding: 8px 13px;
-      border-radius: 999px;
-      font-size: 12.5px;
-      font-weight: 700;
-      cursor: pointer;
-      backdrop-filter: blur(12px);
-    }
-    .th-btn.active {
-      background: var(--grad);
-      color: #090b13;
-      border-color: transparent;
-    }
-    .th-bottom {
-      position: relative;
-      z-index: 10;
-      padding: 0 24px calc(18px + env(safe-area-inset-bottom, 0px));
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    .th-eq-canvas {
-      width: 100%;
-      height: clamp(72px, 16vh, 130px);
-      display: block;
-      pointer-events: none;
-    }
-    .th-meta-row {
-      display: flex;
-      align-items: flex-end;
-      justify-content: space-between;
-      gap: 16px;
-      flex-wrap: wrap;
-    }
-    .th-title {
-      font-size: clamp(20px, 3.6vw, 34px);
-      font-weight: 800;
-      line-height: 1.2;
-      text-shadow: 0 4px 20px rgba(0, 0, 0, 0.85);
-    }
-    .th-sub {
-      font-size: clamp(12px, 1.8vw, 15px);
-      color: rgba(235, 242, 255, 0.82);
-      margin-top: 3px;
-      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.85);
-    }
-    .th-time {
-      font-size: 13px;
-      color: rgba(235, 242, 255, 0.85);
-      font-variant-numeric: tabular-nums;
-      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.8);
-    }
-    .th-seek-wrap {
-      position: relative;
-      width: 100%;
-      height: 22px;
-      display: flex;
-      align-items: center;
-      cursor: pointer;
-    }
-    .th-prog-bg {
-      position: relative;
-      width: 100%;
-      height: 5px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.22);
-      overflow: hidden;
-      pointer-events: none;
-      transition: height 0.15s ease;
-    }
-    .th-seek-wrap:hover .th-prog-bg,
-    .th-seek-wrap:active .th-prog-bg {
-      height: 7px;
-    }
-    .th-prog-fill {
-      height: 100%;
-      width: 0%;
-      background: var(--grad);
-      transition: width 0.12s linear;
-    }
-    .th-seek {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      margin: 0;
-      -webkit-appearance: none;
-      appearance: none;
-      background: transparent;
-      outline: none;
-      cursor: pointer;
-      z-index: 2;
-    }
-    .th-seek::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      width: 16px;
-      height: 16px;
-      border-radius: 50%;
-      background: #fff;
-      box-shadow: 0 0 12px rgba(138, 204, 232, 0.95);
-      transition: transform 0.15s ease, opacity 0.25s ease;
-    }
-    .th-seek::-moz-range-thumb {
-      width: 16px;
-      height: 16px;
-      border: none;
-      border-radius: 50%;
-      background: #fff;
-      box-shadow: 0 0 12px rgba(138, 204, 232, 0.95);
-    }
-    .theater.hud-idle .th-seek::-webkit-slider-thumb {
-      opacity: 0;
-      transform: scale(0.6);
-    }
-    .theater.hud-idle .th-seek::-moz-range-thumb {
-      opacity: 0;
-      transform: scale(0.6);
-    }
-    .th-controls {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 14px;
-      margin-top: 2px;
-      transition: opacity 0.45s ease, transform 0.45s ease;
-    }
-    .theater.hud-idle .th-top {
-      opacity: 0;
-      transform: translateY(-10px);
-      pointer-events: none;
-    }
-    .theater.hud-idle .th-controls {
-      opacity: 0;
-      transform: translateY(10px);
-      pointer-events: none;
-    }
-    @media (max-width: 600px) {
+    @media (max-width: 520px) {
+      .app { padding: calc(12px + env(safe-area-inset-top, 0px)) 12px 28px; }
+      .stage, .plist { padding: 14px; border-radius: 20px; }
+      .controls { gap: 6px; }
+      .c-btn { width: 36px; height: 36px; font-size: 14px; }
+      .c-play { width: 50px; height: 50px; font-size: 20px; }
+      .search { width: 128px; }
       .th-bottom { padding: 0 14px calc(14px + env(safe-area-inset-bottom, 0px)); }
-      .top-btns { gap: 5px; }
       .chip-btn { padding: 6px 9px; font-size: 11px; }
     }
   </style>
@@ -1135,165 +446,133 @@
     <div class="orb orb-b"></div>
   </div>
 
-  <!-- Passcode Lock Screen -->
+  <!-- Minimal Passcode Lock Screen -->
   <div class="lock-screen" id="lockScreen">
     <div class="lock-box" id="lockBox">
-      <div class="lock-top-row">
-        <a class="lock-back" id="lockBackLink" href="../">← Sanctuary</a>
-        <button class="chip-btn" id="btnLockLang" type="button">🌐 EN / 日本語</button>
-      </div>
       <img class="lock-icon" src="./icon-192.png" alt="TSUMUGI" />
-      <div class="lock-title">TSUMUGI // SECRET DECK</div>
-      <div class="lock-badge" id="lockBadge">SUBSCRIBER-ONLY MUSIC ROOM</div>
-      <div class="lock-sub" id="lockSub">
-        A secret listening room tucked deep inside the Sanctuary.<br />
-        Enter the Access Key to unlock every released &amp; unreleased song.
-      </div>
-      <input type="password" class="pass-input" id="passInput" placeholder="Enter Access Key" autocomplete="current-password" />
+      <div class="lock-title">TSUMUGI // HOME DECK</div>
+      <input type="password" class="pass-input" id="passInput" placeholder="パスコード" autocomplete="current-password" />
       <label class="remember-row">
         <input type="checkbox" id="rememberChk" checked />
-        <span id="rememberLabel">Remember on this device</span>
+        <span>この端末に記憶する</span>
       </label>
-      <button class="unlock-btn" id="unlockBtn">🔓 Unlock Secret Deck</button>
+      <button class="unlock-btn" id="unlockBtn">🔓 開く</button>
       <div class="lock-err" id="lockErr"></div>
-      <div class="lock-footer-box">
-        <div class="lock-hint-title" id="lockHintTitle">🔑 Where is the Access Key?</div>
-        <div class="lock-hint-text" id="lockHintText">
-          Shared inside DeviantArt Subscriptions &amp; our Subscriber-only Discord room. New songs arrive whenever Tsumugi records them — at her own cozy pace!
-        </div>
-        <a class="lock-sub-btn" id="lockSubBtn" href="https://www.deviantart.com/komorebigirls/subscriptions" target="_blank" rel="noopener">
-          👑 Get Access Key on DeviantArt ↗
-        </a>
-      </div>
     </div>
   </div>
 
-  <!-- Main Player App -->
+  <!-- Main Home Player App -->
   <div class="app hidden" id="app">
     <header class="topbar">
       <div class="brand">
         <div class="brand-dot">🎧</div>
         <div>
-          <div class="brand-name">TSUMUGI // SECRET DECK</div>
-          <div class="brand-tag" id="netBadge">SUBSCRIBER EXCLUSIVE · OFFLINE READY</div>
+          <div class="brand-name">TSUMUGI // HOME DECK</div>
+          <div class="brand-tag" id="netBadge">ONLINE</div>
         </div>
       </div>
       <div class="top-btns">
-        <a class="chip-btn chip-link" id="btnBackSanctuary" href="../">← Sanctuary</a>
-        <button class="chip-btn" id="btnLang" title="Switch Language (EN / 日本語)">🌐 EN / 日本語</button>
-        <button class="chip-btn" id="btnHouseSync" title="24/7 Synchronized Observer Radio">📻 Live Radio</button>
-        <button class="chip-btn" id="btnPip" title="Floating Mini Player">🪟 Mini Player</button>
-        <button class="chip-btn" id="btnTheater" title="Fullscreen Theater Mode">⛶ Theater</button>
-        <button class="chip-btn" id="btnSync" title="Refresh Latest Playlist">🔄 Sync</button>
-        <button class="chip-btn" id="btnGuide">📱 App Guide</button>
-        <button class="chip-btn" id="btnLock">🔒 Lock</button>
+        <button class="chip-btn" id="btnPip" title="常時前面ミニ小窓">🪟 ミニ小窓</button>
+        <button class="chip-btn" id="btnTheater" title="全画面シアター (F)">⛶ 全画面</button>
+        <button class="chip-btn" id="btnSync" title="最新プレイリスト同期">🔄 更新</button>
+        <button class="chip-btn" id="btnLock" title="ロック">🔒</button>
       </div>
     </header>
 
     <section class="offline-card">
       <div class="offline-row">
-        <div class="offline-info" id="offlineStatus">
-          Offline Save: <strong>0 / 26 tracks</strong> (Save once on Wi-Fi for 0GB mobile listening!)
-        </div>
+        <div class="offline-info" id="offlineStatus">オフライン保存: <strong>0曲</strong></div>
         <div class="offline-actions">
-          <button class="dl-btn" id="btnCacheAll">📥 Save All Offline</button>
-          <button class="chip-btn" id="btnClearCache" title="Clear local offline cache">🗑 Clear</button>
+          <button class="dl-btn" id="btnCacheAll">📥 全曲保存</button>
+          <button class="chip-btn" id="btnClearCache" title="保存キャッシュ削除">🗑</button>
         </div>
       </div>
       <div class="prog-wrap" id="progWrap">
         <div class="prog-bar-bg"><div class="prog-bar-fill" id="progFill"></div></div>
-        <div class="prog-text" id="progText">Preparing...</div>
+        <div class="prog-text" id="progText">準備中...</div>
       </div>
     </section>
 
     <main class="grid">
       <div class="left-col">
-      <section class="stage">
-        <div class="cover-box" id="coverBox">
-          <img id="stageCover" src="./icon-512.png" alt="Cover" />
-          <div class="cover-grad"></div>
-          <div class="badge-top" id="stageBadge">READY</div>
-          <button class="pip-quick-btn" id="btnCoverPip" title="Floating Mini Player (Picture-in-Picture)">🪟</button>
-          <button class="fs-quick-btn" id="btnCoverFs" title="Fullscreen Theater">⛶</button>
-          <canvas class="eq-canvas" id="eqCanvas" width="420" height="58"></canvas>
-        </div>
-
-        <div>
-          <div class="now-title" id="stageTitle">Pick a song to start listening</div>
-          <div class="now-sub" id="stageSub">TSUMUGI — Project RESONANCE</div>
-        </div>
-
-        <div>
-          <input type="range" class="seek" id="seekBar" min="0" max="1000" value="0" />
-          <div class="times">
-            <span id="curTime">0:00</span>
-            <span id="durTime">0:00</span>
+        <section class="stage">
+          <div class="cover-box" id="coverBox">
+            <img id="stageCover" src="./icon-512.png" alt="Cover" />
+            <div class="cover-grad"></div>
+            <div class="badge-top" id="stageBadge">READY</div>
+            <button class="pip-quick-btn" id="btnCoverPip" title="ミニ小窓">🪟</button>
+            <button class="fs-quick-btn" id="btnCoverFs" title="全画面">⛶</button>
+            <canvas class="eq-canvas" id="eqCanvas" width="420" height="58"></canvas>
           </div>
-        </div>
 
-        <div class="controls">
-          <button class="c-btn" id="btnShuffle" title="Shuffle">🔀</button>
-          <button class="c-btn" id="btnBack10" title="Back 10s">↺</button>
-          <button class="c-btn" id="btnPrev" title="Previous">⏮</button>
-          <button class="c-btn c-play" id="btnPlay" title="Play / Pause">▶</button>
-          <button class="c-btn" id="btnNext" title="Next">⏭</button>
-          <button class="c-btn" id="btnFwd10" title="Forward 10s">↻</button>
-          <button class="c-btn active" id="btnRepeat" title="Repeat">🔁</button>
-        </div>
-
-        <div class="mini-row">
-          <span id="cacheModeHint">⌨ Space Play · ←→ ±5s · ↑↓ Vol · F Theater · T Lyrics</span>
-          <button class="chip-btn" id="btnSpeed">1.0x</button>
-        </div>
-      </section>
-
-      <section class="lyrics-card" id="lyricsCard">
-        <div class="lyrics-head">
-          <div class="lyrics-title"><span id="lyricsHeadLabel">📝 Lyrics</span> <small id="lyricsTrackName">—</small></div>
-          <div class="lyrics-actions">
-            <button class="chip-btn" id="btnLyricsFs" title="Fullscreen Lyrics">⛶ Fullscreen</button>
-            <button class="chip-btn" id="btnLyricsSize" title="Toggle Lyrics Font Size">A+</button>
-            <button class="chip-btn" id="btnLyricsToggle" title="Collapse / Expand Lyrics">Hide</button>
+          <div>
+            <div class="now-title" id="stageTitle">曲を選んで再生</div>
+            <div class="now-sub" id="stageSub">紡 — Project RESONANCE</div>
           </div>
-        </div>
-        <div class="lyrics-body" id="lyricsBody">
-          <div class="lyric-empty">Pick a song to see the lyrics here 🎧</div>
-        </div>
-      </section>
+
+          <div>
+            <input type="range" class="seek" id="seekBar" min="0" max="1000" value="0" />
+            <div class="times">
+              <span id="curTime">0:00</span>
+              <span id="durTime">0:00</span>
+            </div>
+          </div>
+
+          <div class="controls">
+            <button class="c-btn" id="btnShuffle" title="シャッフル">🔀</button>
+            <button class="c-btn" id="btnBack10" title="10秒戻す">↺</button>
+            <button class="c-btn" id="btnPrev" title="前の曲">⏮</button>
+            <button class="c-btn c-play" id="btnPlay" title="再生 / 一時停止 (Space)">▶</button>
+            <button class="c-btn" id="btnNext" title="次の曲">⏭</button>
+            <button class="c-btn" id="btnFwd10" title="10秒送る">↻</button>
+            <button class="c-btn active" id="btnRepeat" title="リピート">🔁</button>
+          </div>
+
+          <div class="key-hint">⌨ Space再生 · ←→±5秒 · ↑↓音量 · F全画面 · T歌詞</div>
+        </section>
+
+        <section class="lyrics-card" id="lyricsCard">
+          <div class="lyrics-head">
+            <div class="lyrics-title"><span>📝 リリック</span> <small id="lyricsTrackName">—</small></div>
+            <div class="lyrics-actions">
+              <button class="chip-btn" id="btnLyricsFs" title="歌詞を全画面表示">⛶ 全画面</button>
+              <button class="chip-btn" id="btnLyricsSize" title="文字サイズ切替">A+</button>
+              <button class="chip-btn" id="btnLyricsToggle" title="開閉">折りたたむ</button>
+            </div>
+          </div>
+          <div class="lyrics-body" id="lyricsBody">
+            <div class="lyric-empty">曲を選ぶと歌詞が表示されるよ 🎧</div>
+          </div>
+        </section>
       </div>
 
       <section class="plist">
         <div class="plist-head">
-          <div class="plist-title" id="plistTitle">Tsumugi Playlist (26 tracks)</div>
-          <input type="search" class="search" id="searchInput" placeholder="Search songs..." />
+          <div class="plist-title" id="plistTitle">紡 プレイリスト</div>
+          <input type="search" class="search" id="searchInput" placeholder="曲名で検索..." />
         </div>
         <div class="rows" id="rows"></div>
       </section>
     </main>
-
-    <footer class="deck-footnote" id="deckFootnote">
-      For active Subscribers' personal listening only — please do not re-upload or redistribute. New unreleased songs arrive whenever Tsumugi records them!
-    </footer>
   </div>
 
   <div class="toast" id="toast"></div>
 
-  <!-- Theater Fullscreen Showcase Overlay -->
+  <!-- Fullscreen Theater Overlay -->
   <div class="theater" id="theater">
     <div class="th-bg" id="thBg"></div>
     <div class="th-art-wrap">
-      <img class="th-art" id="thArt" src="./icon-512.png" alt="Tsumugi Cover" />
+      <img class="th-art" id="thArt" src="./icon-512.png" alt="Cover" />
     </div>
     <div class="th-vignette"></div>
 
     <div class="th-top" id="thTop">
-      <div class="th-pill" id="thPill">🎧 TSUMUGI // THEATER</div>
+      <div class="th-pill">🎧 TSUMUGI // THEATER</div>
       <div class="th-top-actions">
-        <button class="th-btn" id="thBtnLyrics" title="Toggle Fullscreen Lyrics (T)">📝 Lyrics: Overlay</button>
-        <button class="th-btn" id="thBtnSync">📻 Live Radio OFF</button>
-        <button class="th-btn" id="thBtnPip">🪟 Mini Player</button>
-        <button class="th-btn" id="thBtnFit">🖼 Fill Screen</button>
-        <button class="th-btn" id="thBtnClose">✕ Close</button>
+        <button class="th-btn" id="thBtnLyrics" title="歌詞表示切替 (T)">📝 歌詞: 透過</button>
+        <button class="th-btn" id="thBtnPip">🪟 ミニ小窓</button>
+        <button class="th-btn" id="thBtnFit">🖼 全面フィット</button>
+        <button class="th-btn" id="thBtnClose">✕ 閉じる</button>
       </div>
     </div>
 
@@ -1302,8 +581,8 @@
         <div class="th-lyrics-bar">
           <span id="thLyricsLabel">📝 LYRICS</span>
           <div class="th-lyrics-mini-btns">
-            <button class="th-mini-chip on" id="thBtnAutoScroll" title="Smooth auto-scroll">📜 Auto-Scroll ON</button>
-            <button class="th-mini-chip" id="thBtnLyricsMode" title="Switch Overlay / Fullscreen Lyrics">⛶ Fullscreen</button>
+            <button class="th-mini-chip on" id="thBtnAutoScroll">📜 自動追従 ON</button>
+            <button class="th-mini-chip" id="thBtnLyricsMode">⛶ リリック全画面</button>
           </div>
         </div>
         <div class="th-lyrics-scroll" id="thLyricsScroll">
@@ -1316,7 +595,7 @@
       <canvas class="th-eq-canvas" id="thEqCanvas" width="1200" height="140"></canvas>
       <div class="th-meta-row">
         <div>
-          <div class="th-title" id="thTitle">TSUMUGI // PRIVATE DECK</div>
+          <div class="th-title" id="thTitle">TSUMUGI // HOME DECK</div>
           <div class="th-sub" id="thSub">Project RESONANCE</div>
         </div>
         <div class="th-time" id="thTime">0:00 / 0:00</div>
@@ -1326,25 +605,23 @@
         <input type="range" class="th-seek" id="thSeekBar" min="0" max="1000" value="0" aria-label="全画面シークバー" />
       </div>
       <div class="th-controls" id="thControls">
-        <button class="c-btn" id="thPrev" title="前の曲 (Ctrl+← / P)">⏮</button>
-        <button class="c-btn" id="thBack10" title="10秒戻す (Shift+← / J)">↺</button>
+        <button class="c-btn" id="thPrev" title="前の曲">⏮</button>
+        <button class="c-btn" id="thBack10" title="10秒戻す">↺</button>
         <button class="c-btn c-play" id="thPlay" title="再生 / 一時停止 (Space)">▶</button>
-        <button class="c-btn" id="thFwd10" title="10秒送る (Shift+→ / L)">↻</button>
-        <button class="c-btn" id="thNext" title="次の曲 (Ctrl+→ / N)">⏭</button>
+        <button class="c-btn" id="thFwd10" title="10秒送る">↻</button>
+        <button class="c-btn" id="thNext" title="次の曲">⏭</button>
       </div>
     </div>
   </div>
 
-  <!-- Native direct audio element (no WebAudio hijacking -> 100% stable iOS/Android background & Bluetooth playback!) -->
   <audio id="audioEl" playsinline preload="auto"></audio>
 
   <script>
-    // ---------- Service Worker Registration ----------
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('./sw.js').catch(() => {});
     }
 
-    // ---------- IndexedDB (Stores decrypted audio & cover blobs + manifest offline) ----------
+    // ---------- IndexedDB (Offline decrypted audio & cover cache) ----------
     const DB_NAME = 'tsumugi_private_deck_v1';
     const STORE = 'vault_cache';
     let dbP = null;
@@ -1354,9 +631,7 @@
       dbP = new Promise((res, rej) => {
         const r = indexedDB.open(DB_NAME, 1);
         r.onupgradeneeded = () => {
-          if (!r.result.objectStoreNames.contains(STORE)) {
-            r.result.createObjectStore(STORE, { keyPath: 'id' });
-          }
+          if (!r.result.objectStoreNames.contains(STORE)) r.result.createObjectStore(STORE, { keyPath: 'id' });
         };
         r.onsuccess = () => res(r.result);
         r.onerror = () => rej(r.error);
@@ -1381,6 +656,16 @@
         const req = tx.objectStore(STORE).get(id);
         req.onsuccess = () => res(req.result || null);
         req.onerror = () => rej(req.error);
+      });
+    }
+
+    async function dbDelete(id) {
+      const db = await getDB();
+      return new Promise((res, rej) => {
+        const tx = db.transaction(STORE, 'readwrite');
+        tx.objectStore(STORE).delete(id);
+        tx.oncomplete = () => res();
+        tx.onerror = () => rej(tx.error);
       });
     }
 
@@ -1413,8 +698,7 @@
     }
 
     async function deriveAesKey(passcode, saltB64, iterations) {
-      const enc = new TextEncoder();
-      const baseKey = await crypto.subtle.importKey('raw', enc.encode(passcode), 'PBKDF2', false, ['deriveKey']);
+      const baseKey = await crypto.subtle.importKey('raw', new TextEncoder().encode(passcode), 'PBKDF2', false, ['deriveKey']);
       return crypto.subtle.deriveKey(
         { name: 'PBKDF2', salt: b64ToBytes(saltB64), iterations, hash: 'SHA-256' },
         baseKey,
@@ -1426,260 +710,20 @@
 
     async function decryptBuffer(aesKey, buf) {
       const bytes = new Uint8Array(buf);
-      const iv = bytes.slice(0, 12);
-      const ct = bytes.slice(12);
-      return crypto.subtle.decrypt({ name: 'AES-GCM', iv }, aesKey, ct);
+      return crypto.subtle.decrypt({ name: 'AES-GCM', iv: bytes.slice(0, 12) }, aesKey, bytes.slice(12));
     }
 
-    // ---------- Bilingual UI Dictionary (EN / JP, Tsumugi Sanctuary Worldview) ----------
-    const LS_LANG = 'tsumugi_deck_lang_v1';
-    const urlLangParam = new URLSearchParams(location.search).get('lang');
-    let deckLang = (urlLangParam === 'en' || urlLangParam === 'jp')
-      ? urlLangParam
-      : (localStorage.getItem(LS_LANG) || ((navigator.language || '').toLowerCase().startsWith('ja') ? 'jp' : 'en'));
-    if (deckLang !== 'en' && deckLang !== 'jp') deckLang = 'en';
-
-    const I18N = {
-      en: {
-        backSanctuary: '← Sanctuary',
-        langBtn: '🌐 日本語',
-        lockBadge: 'SUBSCRIBER-ONLY MUSIC ROOM',
-        lockSub: 'A secret listening room tucked deep inside the Sanctuary.<br />Enter the Access Key to unlock every released &amp; unreleased song.',
-        passPlaceholder: 'Enter Access Key',
-        rememberLabel: 'Remember on this device',
-        unlockBtn: '🔓 Unlock Secret Deck',
-        unlockingBtn: '🔓 Unlocking...',
-        wrongKey: 'That Access Key did not match — please double-check it!',
-        metaErr: 'Could not load playlist info (please open online the first time).',
-        lockHintTitle: '🔑 Where is the Access Key?',
-        lockHintText: 'Shared inside DeviantArt Subscriptions & our Subscriber-only Discord room. New songs arrive whenever Tsumugi records them — at her own cozy pace!',
-        lockSubBtn: '👑 Get Access Key on DeviantArt ↗',
-        radioBtn: '📻 Live Radio',
-        radioBtnOn: '📻 Radio LIVE',
-        radioTitle: '24/7 Synchronized Observer Radio — listen to the exact same moment together!',
-        pipBtn: '🪟 Mini Player',
-        pipBtnOn: '🪟 Mini ON',
-        theaterBtn: '⛶ Theater',
-        syncBtn: '🔄 Sync',
-        syncingBtn: '🔄 Syncing...',
-        guideBtn: '📱 App Guide',
-        lockBtn: '🔒 Lock',
-        clearBtn: '🗑 Clear',
-        cacheHint: '⌨ Space Play · ←→ ±5s · ↑↓ Vol · F Theater · T Lyrics',
-        lyricsHead: '📝 Lyrics',
-        lyricsFsBtn: '⛶ Fullscreen',
-        lyricsHide: 'Hide',
-        lyricsShow: 'Show',
-        lyricsEmpty: 'Pick a song to see the lyrics here 🎧',
-        lyricsMissing: 'Lyrics are not ready for this song yet — try tapping 🔄 Sync!',
-        searchPlaceholder: 'Search songs...',
-        footnote: 'For active Subscribers\' personal listening only — please do not re-upload or redistribute. New unreleased songs arrive whenever Tsumugi records them!',
-        netOnline: 'SUBSCRIBER EXCLUSIVE · ONLINE',
-        netOffline: 'OFFLINE MODE · 0GB DATA',
-        stageDefaultTitle: 'Pick a song to start listening',
-        plistTitle: (n) => `Tsumugi Complete Playlist (${n} tracks)`,
-        tagSaved: '✓ Saved',
-        tagOnline: 'Stream',
-        offlineAllHtml: (total) => `<span class="offline-ok">✅ All ${total} tracks saved offline!</span> (0GB mobile data anywhere)`,
-        offlineAllBtn: '✅ All Saved',
-        offlinePartHtml: (saved, total, mb) => `Offline Save: <strong>${saved} / ${total} tracks</strong> (Save once on Wi-Fi for 0GB mobile listening · ~${mb}MB)`,
-        offlinePartBtn: (rem) => `📥 Save ${rem} Remaining Offline`,
-        needWifiSave: 'Connect to Wi-Fi / online to save tracks offline!',
-        needWifiSync: 'Connect online to check for newly added songs!',
-        needReunlock: 'Please unlock the Secret Deck again!',
-        savingProg: (i, n, title) => `Saving (${i}/${n}): ${title}`,
-        savingDone: (n) => `✨ All ${n} tracks saved offline! Enjoy with 0GB mobile data!`,
-        savingDoneToast: (n) => `✨ Saved all ${n} tracks offline!`,
-        savingInterrupted: (msg) => `Saving paused: ${msg}`,
-        savingInterruptedToast: 'Saving paused — tap the button again to resume!',
-        syncDoneUnsaved: (n, u) => `✨ Synced! ${n} tracks total (${u} new/unsaved)`,
-        syncDoneLatest: (n) => `✨ Playlist synced! (${n} tracks total)`,
-        syncAlreadyLatest: (n) => `✅ Already up to date! (${n} tracks)`,
-        syncFailed: (msg) => `Could not sync: ${msg}`,
-        offlineNotSaved: 'This song is not saved offline yet (save it on Wi-Fi first!)',
-        audioLoadFail: 'Could not load audio.',
-        noOfflinePool: 'No offline tracks saved yet — save them on Wi-Fi first!',
-        tapPlayStart: 'Tap ▶ Play once to start listening!',
-        thLyricsOverlay: '📝 Lyrics: Overlay',
-        thLyricsFull: '📝 Lyrics: Full',
-        thLyricsOff: '📝 Lyrics: OFF',
-        thLyricsModeToFull: '⛶ Fullscreen',
-        thLyricsModeToOverlay: '🖼 Overlay',
-        thLyricsLblOverlay: '📝 LYRICS · OVERLAY',
-        thLyricsLblFull: '📝 LYRICS · FULLSCREEN',
-        toastLyricsOverlay: '📝 Fullscreen Lyrics: Overlay ON',
-        toastLyricsFull: '📝 Fullscreen Lyrics: Focus Mode ON',
-        toastLyricsOff: '📝 Fullscreen Lyrics OFF',
-        autoScrollOn: '📜 Auto-Scroll ON',
-        autoScrollOff: '📜 Auto-Scroll OFF',
-        thPillNormal: '🎧 TSUMUGI // THEATER',
-        thPillLive: '📻 RESONANCE RADIO · LIVE',
-        thSyncOn: '📻 24/7 Live Radio ON',
-        thSyncOff: '📻 24/7 Live Radio OFF',
-        thPipOn: '🪟 Mini OFF',
-        thPipOff: '🪟 Mini Player',
-        thFitCover: '🖼 Fit Whole',
-        thFitContain: '🖼 Fill Screen',
-        thClose: '✕ Close',
-        radioOnToast: (num, title, tm) => `📻 24/7 Live Radio ON → #${num} ${title} (${tm})`,
-        radioOnFallback: '📻 24/7 Live Radio ON! Listening in sync with Observers worldwide!',
-        radioOffToast: '📻 Live Radio OFF (Back to free playback)',
-        radioLockedSkip: 'Track skip is locked during Live Radio (turn OFF to browse freely)',
-        radioLockedSeek: 'Seek is locked during Live Radio (turn OFF to seek freely)',
-        pipOpened: '🪟 Floating Mini Player opened! Keep it pinned above other tabs.',
-        pipUnsupported: 'Picture-in-Picture is not supported on this browser — try desktop Chrome/Edge!',
-        pipError: (msg) => `Could not open Mini Player: ${msg}`,
-        shuffleOn: '🔀 Shuffle ON',
-        shuffleOff: '🔀 Shuffle OFF',
-        repOne: '🔂 Repeat One',
-        repOff: '🔁 Repeat OFF',
-        repAll: '🔁 Repeat All',
-        volZero: '🔇 Volume 0%',
-        volPct: (p) => `🔊 Volume ${p}%`,
-        muteOn: '🔇 Muted',
-        muteOff: (p) => `🔊 Unmuted (${p}%)`,
-        pausedLabel: '⏸ Paused',
-        playingLabel: '▶ Playing',
-        confirmClear: 'Clear all offline cached songs from this device? (You can save them again on Wi-Fi anytime.)',
-        clearedToast: '🗑 Offline cache cleared',
-        guideAlert: '📱 Add Secret Deck to Your Home Screen:\n\n[iPhone / iPad (Safari)]\nTap Share (□↑) → "Add to Home Screen"\n\n[Android (Chrome)]\nTap menu (︙) → "Add to Home screen / Install app"\n\nTip: Tap "Save All Offline" once on Wi-Fi so you can listen anywhere with 0GB mobile data & lock-screen playback!',
-      },
-      jp: {
-        backSanctuary: '← Sanctuary',
-        langBtn: '🌐 EN',
-        lockBadge: 'サブスクライバー限定 秘密の音楽室',
-        lockSub: 'サンクチュアリの奥にある、サブスクライバー限定の秘密の音楽室。<br />合言葉を入れると、MV公開前の新曲も含めた全楽曲がフルで聴けるよ！',
-        passPlaceholder: '合言葉を入力',
-        rememberLabel: 'この端末にログイン状態を記憶する',
-        unlockBtn: '🔓 秘密の扉を開く',
-        unlockingBtn: '🔓 鍵を開けています...',
-        wrongKey: '合言葉が違うみたい…もう一度確認してみてね！',
-        metaErr: 'データの読み込みに失敗しました（初回はオンラインで開いてね）',
-        lockHintTitle: '🔑 合言葉はどこにあるの？',
-        lockHintText: 'DeviantArt サブスクライバー限定記事＆Discordサポーター専用部屋でお知らせしているよ！新曲は紡の気ままなペースで増えていくよ✨',
-        lockSubBtn: '👑 DeviantArt サブスクで合言葉を見る ↗',
-        radioBtn: '📻 同時ラジオ',
-        radioBtnOn: '📻 ラジオ聴取中',
-        radioTitle: '世界中の観測者と今この瞬間おなじ曲・おなじ場所を一緒に聴ける24時間ラジオ！',
-        pipBtn: '🪟 ミニ小窓',
-        pipBtnOn: '🪟 小窓 ON',
-        theaterBtn: '⛶ 全画面',
-        syncBtn: '🔄 最新同期',
-        syncingBtn: '🔄 確認中...',
-        guideBtn: '📱 ホーム追加',
-        lockBtn: '🔒 ロック',
-        clearBtn: '🗑 削除',
-        cacheHint: '⌨ Space再生 · ←→±5秒 · ↑↓音量 · F全画面 · T歌詞',
-        lyricsHead: '📝 リリック',
-        lyricsFsBtn: '⛶ 全画面',
-        lyricsHide: '折りたたむ',
-        lyricsShow: '開く',
-        lyricsEmpty: '曲を選ぶと、ここに歌詞が表示されるよ 🎧',
-        lyricsMissing: 'この曲の歌詞はまだ登録されていないみたい…（🔄 最新同期を押してみてね！）',
-        searchPlaceholder: '曲名で検索...',
-        footnote: 'サブスクライバー個人の鑑賞用だよ。音源の再配布・転載はご遠慮ください。新曲は紡のペースで気ままに追加していくね！',
-        netOnline: 'SUBSCRIBER EXCLUSIVE · オンライン',
-        netOffline: 'オフラインモード · ギガ消費 0GB',
-        stageDefaultTitle: '曲を選んで再生してね',
-        plistTitle: (n) => `紡 プレイリスト (全${n}曲)`,
-        tagSaved: '✓ 保存済',
-        tagOnline: '未保存',
-        offlineAllHtml: (total) => `<span class="offline-ok">✅ 全${total}曲 オフライン保存済み！</span>（外出先・圏外でもギガ消費 0GB）`,
-        offlineAllBtn: '✅ 全曲保存済み',
-        offlinePartHtml: (saved, total, mb) => `オフライン保存: <strong>${saved} / ${total} 曲</strong>（Wi-Fiで1回保存すれば外出先ギガ消費 0GB · 全体約${mb}MB）`,
-        offlinePartBtn: (rem) => `📥 残り${rem}曲をオフライン保存`,
-        needWifiSave: 'オフライン保存はWi-Fi/オンライン接続中に行ってね！',
-        needWifiSync: '最新同期はオンライン接続中に行ってね！',
-        needReunlock: 'もう一度合言葉を入力して開いてね！',
-        savingProg: (i, n, title) => `保存中 (${i}/${n}): ${title}`,
-        savingDone: (n) => `✨ 全${n}曲のオフライン保存が完了！外でもギガ消費 0GB だよ！`,
-        savingDoneToast: (n) => `✨ 全${n}曲を端末にオフライン保存したよ！`,
-        savingInterrupted: (msg) => `途中で止まっちゃった…もう一度押してね: ${msg}`,
-        savingInterruptedToast: '保存が中断されたよ。もう一度試してね！',
-        syncDoneUnsaved: (n, u) => `✨ 最新同期完了！全${n}曲（新曲/未保存 ${u}曲）`,
-        syncDoneLatest: (n) => `✨ 最新リスト（全${n}曲）に更新したよ！`,
-        syncAlreadyLatest: (n) => `✅ すでに最新状態だよ！（全${n}曲）`,
-        syncFailed: (msg) => `同期できなかったよ: ${msg}`,
-        offlineNotSaved: 'この曲はまだオフライン保存されていないよ（Wi-Fiで保存してね）',
-        audioLoadFail: '音源の読み込みに失敗しました',
-        noOfflinePool: 'オフライン再生できる曲がないよ。Wi-Fiで保存してね！',
-        tapPlayStart: '▶ 再生ボタンを1回タップすると始まるよ！',
-        thLyricsOverlay: '📝 歌詞: 透過',
-        thLyricsFull: '📝 歌詞: 全画面',
-        thLyricsOff: '📝 歌詞: OFF',
-        thLyricsModeToFull: '⛶ リリック全画面',
-        thLyricsModeToOverlay: '🖼 透過に戻す',
-        thLyricsLblOverlay: '📝 LYRICS · 透過',
-        thLyricsLblFull: '📝 LYRICS · FULLSCREEN',
-        toastLyricsOverlay: '📝 全画面リリック：透過オーバーレイ ON',
-        toastLyricsFull: '📝 全画面リリック：全画面フォーカス ON',
-        toastLyricsOff: '📝 全画面リリック OFF',
-        autoScrollOn: '📜 自動追従 ON',
-        autoScrollOff: '📜 自動追従 OFF',
-        thPillNormal: '🎧 TSUMUGI // THEATER',
-        thPillLive: '📻 RESONANCE RADIO · LIVE',
-        thSyncOn: '📻 24時間同時ラジオ ON',
-        thSyncOff: '📻 24時間同時ラジオ OFF',
-        thPipOn: '🪟 小窓 OFF',
-        thPipOff: '🪟 ミニ小窓',
-        thFitCover: '🖼 全体表示',
-        thFitContain: '🖼 全面フィット',
-        thClose: '✕ 閉じる',
-        radioOnToast: (num, title, tm) => `📻 同時ラジオ ON → #${num} ${title} (${tm})`,
-        radioOnFallback: '📻 24時間同時ラジオ ON！世界中の観測者と同じ曲を聴いているよ！',
-        radioOffToast: '📻 同時ラジオ OFF（通常再生に戻ったよ）',
-        radioLockedSkip: '同時ラジオ中は曲送り不可だよ（OFFにすると自由に選べるよ）',
-        radioLockedSeek: '同時ラジオ中はシーク不可だよ（OFFにすると自由に動かせるよ）',
-        pipOpened: '🪟 ミニ小窓を開いたよ！他のタブやアプリの上にも常時前面表示できるよ！',
-        pipUnsupported: 'このブラウザはピクチャーインピクチャー未対応みたい…PCのChrome/Edgeで試してね！',
-        pipError: (msg) => `ミニ小窓を開けなかったよ: ${msg}`,
-        shuffleOn: '🔀 シャッフル ON',
-        shuffleOff: '🔀 シャッフル OFF',
-        repOne: '🔂 1曲リピート',
-        repOff: '🔁 リピート OFF',
-        repAll: '🔁 全曲リピート',
-        volZero: '🔇 音量 0%',
-        volPct: (p) => `🔊 音量 ${p}%`,
-        muteOn: '🔇 ミュート ON',
-        muteOff: (p) => `🔊 ミュート解除 (${p}%)`,
-        pausedLabel: '⏸ 一時停止',
-        playingLabel: '▶ 再生',
-        confirmClear: '端末に保存したオフライン音源キャッシュを削除する？（またWi-Fiで再保存できるよ）',
-        clearedToast: '🗑 オフラインキャッシュを削除したよ',
-        guideAlert: '📱 ホーム画面に追加してアプリ化する方法：\n\n【iPhone (Safari)】\n下の共有ボタン（□↑）→「ホーム画面に追加」\n\n【Android (Chrome)】\n右上の「︙」メニュー →「ホーム画面に追加（アプリをインストール）」\n\n※Wi-Fiで「全曲をオフライン保存」しておけば、外でもギガ消費0GB＆ロック画面再生できるよ！',
-      }
-    };
-
-    function t(key, ...args) {
-      const pack = I18N[deckLang] || I18N.en;
-      const val = pack[key];
-      return typeof val === 'function' ? val(...args) : (val ?? key);
-    }
-
-    // ---------- State & Elements ----------
+    // ---------- Elements & State ----------
     const LS_PASS = 'tsumugi_deck_pass_v1';
+    const LS_TH_LYRICS = 'tsumugi_th_lyrics_mode_v1';
+
     const lockScreen = document.getElementById('lockScreen');
     const lockBox = document.getElementById('lockBox');
-    const lockBackLink = document.getElementById('lockBackLink');
-    const btnLockLang = document.getElementById('btnLockLang');
-    const lockBadge = document.getElementById('lockBadge');
-    const lockSub = document.getElementById('lockSub');
-    const rememberLabel = document.getElementById('rememberLabel');
-    const lockHintTitle = document.getElementById('lockHintTitle');
-    const lockHintText = document.getElementById('lockHintText');
-    const lockSubBtn = document.getElementById('lockSubBtn');
     const passInput = document.getElementById('passInput');
     const rememberChk = document.getElementById('rememberChk');
     const unlockBtn = document.getElementById('unlockBtn');
     const lockErr = document.getElementById('lockErr');
     const appEl = document.getElementById('app');
-    const btnBackSanctuary = document.getElementById('btnBackSanctuary');
-    const btnLang = document.getElementById('btnLang');
-    const btnGuideEl = document.getElementById('btnGuide');
-    const btnLockEl = document.getElementById('btnLock');
-    const cacheModeHint = document.getElementById('cacheModeHint');
-    const lyricsHeadLabel = document.getElementById('lyricsHeadLabel');
-    const deckFootnote = document.getElementById('deckFootnote');
 
     const ambientImg = document.getElementById('ambientImg');
     const netBadge = document.getElementById('netBadge');
@@ -1687,29 +731,13 @@
     const btnCacheAll = document.getElementById('btnCacheAll');
     const btnClearCache = document.getElementById('btnClearCache');
     const btnSync = document.getElementById('btnSync');
-    const btnHouseSync = document.getElementById('btnHouseSync');
+    const btnLock = document.getElementById('btnLock');
+    const btnPip = document.getElementById('btnPip');
+    const btnCoverPip = document.getElementById('btnCoverPip');
     const btnTheater = document.getElementById('btnTheater');
     const btnCoverFs = document.getElementById('btnCoverFs');
     const coverBox = document.getElementById('coverBox');
-    const theaterEl = document.getElementById('theater');
-    const thBg = document.getElementById('thBg');
-    const thArt = document.getElementById('thArt');
-    const thPill = document.getElementById('thPill');
-    const thBtnSync = document.getElementById('thBtnSync');
-    const thBtnFit = document.getElementById('thBtnFit');
-    const thBtnClose = document.getElementById('thBtnClose');
-    const thTitle = document.getElementById('thTitle');
-    const thSub = document.getElementById('thSub');
-    const thTime = document.getElementById('thTime');
-    const thProgFill = document.getElementById('thProgFill');
-    const thSeekBar = document.getElementById('thSeekBar');
-    const thPlay = document.getElementById('thPlay');
-    const thPrev = document.getElementById('thPrev');
-    const thNext = document.getElementById('thNext');
-    const thBack10 = document.getElementById('thBack10');
-    const thFwd10 = document.getElementById('thFwd10');
-    const thEqCanvas = document.getElementById('thEqCanvas');
-    const thEqCtx = thEqCanvas.getContext('2d');
+
     const progWrap = document.getElementById('progWrap');
     const progFill = document.getElementById('progFill');
     const progText = document.getElementById('progText');
@@ -1728,7 +756,7 @@
     const btnFwd10 = document.getElementById('btnFwd10');
     const btnShuffle = document.getElementById('btnShuffle');
     const btnRepeat = document.getElementById('btnRepeat');
-    const btnSpeed = document.getElementById('btnSpeed');
+
     const rowsEl = document.getElementById('rows');
     const plistTitle = document.getElementById('plistTitle');
     const searchInput = document.getElementById('searchInput');
@@ -1738,13 +766,33 @@
     const btnLyricsFs = document.getElementById('btnLyricsFs');
     const btnLyricsSize = document.getElementById('btnLyricsSize');
     const btnLyricsToggle = document.getElementById('btnLyricsToggle');
+
+    const theaterEl = document.getElementById('theater');
+    const thBg = document.getElementById('thBg');
+    const thArt = document.getElementById('thArt');
     const thBtnLyrics = document.getElementById('thBtnLyrics');
+    const thBtnPip = document.getElementById('thBtnPip');
+    const thBtnFit = document.getElementById('thBtnFit');
+    const thBtnClose = document.getElementById('thBtnClose');
     const thLyricsPanel = document.getElementById('thLyricsPanel');
     const thLyricsLabel = document.getElementById('thLyricsLabel');
     const thLyricsScroll = document.getElementById('thLyricsScroll');
     const thLyricsInner = document.getElementById('thLyricsInner');
     const thBtnAutoScroll = document.getElementById('thBtnAutoScroll');
     const thBtnLyricsMode = document.getElementById('thBtnLyricsMode');
+    const thTitle = document.getElementById('thTitle');
+    const thSub = document.getElementById('thSub');
+    const thTime = document.getElementById('thTime');
+    const thProgFill = document.getElementById('thProgFill');
+    const thSeekBar = document.getElementById('thSeekBar');
+    const thPlay = document.getElementById('thPlay');
+    const thPrev = document.getElementById('thPrev');
+    const thNext = document.getElementById('thNext');
+    const thBack10 = document.getElementById('thBack10');
+    const thFwd10 = document.getElementById('thFwd10');
+    const thEqCanvas = document.getElementById('thEqCanvas');
+    const thEqCtx = thEqCanvas.getContext('2d');
+
     const toastEl = document.getElementById('toast');
     const audio = document.getElementById('audioEl');
     const eqCanvas = document.getElementById('eqCanvas');
@@ -1760,114 +808,50 @@
     let isPlaying = false;
     let shuffleOn = false;
     let repeatMode = 'all';
-    let speeds = [0.75, 1.0, 1.15, 1.25];
-    let speedIdx = 1;
     let seeking = false;
     let busyCaching = false;
+    let playSeq = 0;
+
     let theaterOpen = false;
     let theaterFitCover = false;
     let hudTimer = null;
     let wakeLockSentinel = null;
-    let houseSyncOn = false;
-    let houseSyncTimer = null;
-    let radioAlignInFlight = false;
-    let playInProgress = false;
-    let playSeq = 0;
-    let lastEndedFromIdx = -1;
-    let lastEndedAtMs = 0;
-    let serverClockOffsetMs = 0;
-    let audioUnlocked = false;
-    // Tiny valid silent WAV to unlock HTML5 Audio synchronously inside user gesture on Silk/Safari
-    const SILENT_WAV = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
 
-    const RADIO_EPOCH_MS = Date.UTC(2026, 0, 1, 0, 0, 0);
+    let theaterLyricsMode = localStorage.getItem(LS_TH_LYRICS) || 'overlay';
+    if (!['off', 'overlay', 'full'].includes(theaterLyricsMode)) theaterLyricsMode = 'overlay';
+    let thLyricsAutoScroll = true;
+    let thLyricsUserTouching = false;
+    let thLyricsScrollTimer = null;
+    let thLyricsPos = 0;
+    let thLyricsPosReady = false;
+    let smoothAudioTime = 0;
+    let smoothAudioClockReady = false;
+    let lastRafMs = 0;
 
-    function unlockAudioGesture() {
-      if (audioUnlocked) return;
-      try {
-        if (!audio.src) {
-          audio.src = SILENT_WAV;
-          const p = audio.play();
-          if (p && p.then) {
-            p.then(() => {
-              if (audio.src === SILENT_WAV) audio.pause();
-              audioUnlocked = true;
-            }).catch(() => {});
-          }
-        } else {
-          audioUnlocked = true;
-        }
-      } catch {}
+    // ---------- Helpers ----------
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add('show');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => toastEl.classList.remove('show'), 2200);
     }
 
-    function syncedNowMs() {
-      return Date.now() + serverClockOffsetMs;
+    function fmtTime(sec) {
+      if (!isFinite(sec) || sec < 0) return '0:00';
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return `${m}:${String(s).padStart(2, '0')}`;
     }
 
-    async function calibrateServerClockAndManifest() {
-      try {
-        const t0 = Date.now();
-        const nonce = `${t0}_${Math.random().toString(36).slice(2, 8)}`;
-        const r = await fetch(`./vault/meta.json?clk=${nonce}`, { method: 'GET', cache: 'no-store' });
-        const t1 = Date.now();
-        const dateHdr = r.headers.get('Date');
-        if (dateHdr) {
-          const srvMs = Date.parse(dateHdr);
-          if (isFinite(srvMs)) {
-            const rtt = Math.min(2000, Math.max(0, t1 - t0));
-            serverClockOffsetMs = (srvMs + rtt / 2) - t1;
-          }
-        }
-        // Ensure both devices always run on the exact same latest playlist version!
-        if (r.ok) {
-          const latestMeta = await r.json();
-          if (latestMeta && latestMeta.version && manifest && latestMeta.version !== manifest.version && aesKey) {
-            const mRes = await fetch(`./vault/manifest.enc?v=${encodeURIComponent(latestMeta.version)}&t=${t0}`, { cache: 'no-store' });
-            if (mRes.ok) {
-              const plain = await decryptBuffer(aesKey, await mRes.arrayBuffer());
-              const nextManifest = JSON.parse(new TextDecoder().decode(plain));
-              await dbPut('__meta__', { json: latestMeta });
-              await dbPut('__manifest__', { json: nextManifest, version: latestMeta.version });
-              vaultMeta = latestMeta;
-              manifest = nextManifest;
-              plistTitle.textContent = t('plistTitle', manifest.tracks.length);
-              updateOfflineBanner();
-              renderList();
-            }
-          }
-        }
-      } catch {}
+    function trackKey(tr) {
+      return tr.id || tr.num;
     }
 
-    function parseDurationSec(tr) {
-      if (tr && typeof tr.durationSec === 'number' && tr.durationSec > 1) return Math.round(tr.durationSec);
-      const s = String((tr && tr.duration) || '');
-      const m = s.match(/^(\d+):(\d{2})$/);
-      if (m) return parseInt(m[1], 10) * 60 + parseInt(m[2], 10);
-      return 220;
+    function updateNetBadge() {
+      netBadge.textContent = navigator.onLine ? 'HOME PLAYER · ONLINE' : 'OFFLINE · 0GB DATA';
     }
-
-    function computeHouseSyncTarget() {
-      if (!manifest || !manifest.tracks.length) return null;
-      const durs = manifest.tracks.map(parseDurationSec);
-      const total = durs.reduce((a, b) => a + b, 0);
-      if (total <= 0) return null;
-      const elapsedSec = (syncedNowMs() - RADIO_EPOCH_MS) / 1000;
-      const nowSec = ((elapsedSec % total) + total) % total;
-      let acc = 0;
-      for (let i = 0; i < durs.length; i++) {
-        if (nowSec < acc + durs[i] || i === durs.length - 1) {
-          const offset = Math.max(0, nowSec - acc);
-          // If less than 2 seconds remain in this track, step cleanly to the start of the next track
-          if (durs[i] - offset < 2.0) {
-            return { idx: (i + 1) % durs.length, offset: 0, total, count: durs.length };
-          }
-          return { idx: i, offset, total, count: durs.length };
-        }
-        acc += durs[i];
-      }
-      return { idx: 0, offset: 0, total, count: durs.length };
-    }
+    window.addEventListener('online', updateNetBadge);
+    window.addEventListener('offline', updateNetBadge);
 
     async function requestWakeLock() {
       if (!('wakeLock' in navigator) || wakeLockSentinel) return;
@@ -1885,23 +869,10 @@
     }
 
     document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible' && (theaterOpen || isPlaying)) {
-        requestWakeLock();
-      }
+      if (document.visibilityState === 'visible' && (theaterOpen || isPlaying)) requestWakeLock();
     });
 
-    const LS_TH_LYRICS = 'tsumugi_th_lyrics_mode_v1';
-    let theaterLyricsMode = localStorage.getItem(LS_TH_LYRICS) || 'overlay'; // 'off' | 'overlay' | 'full'
-    if (!['off', 'overlay', 'full'].includes(theaterLyricsMode)) theaterLyricsMode = 'overlay';
-    let thLyricsAutoScroll = true;
-    let thLyricsUserTouching = false;
-    let thLyricsScrollTimer = null;
-    let thLyricsPos = 0;
-    let thLyricsPosReady = false;
-    let smoothAudioTime = 0;
-    let smoothAudioClockReady = false;
-    let lastRafMs = 0;
-
+    // ---------- Lyrics Rendering & 60-120fps Silky Auto-Scroll ----------
     function resetSmoothLyricsState(snapToZero = false) {
       if (snapToZero) {
         thLyricsPos = 0;
@@ -1917,8 +888,7 @@
 
     function buildLyricsFragment(raw) {
       const frag = document.createDocumentFragment();
-      const lines = raw.split(/\r?\n/);
-      for (const line of lines) {
+      for (const line of raw.split(/\r?\n/)) {
         const s = line.trim();
         if (!s) {
           const gap = document.createElement('span');
@@ -1941,24 +911,22 @@
 
     function applyTheaterLyricsMode(mode, save = true) {
       theaterLyricsMode = mode;
-      if (save) {
-        try { localStorage.setItem(LS_TH_LYRICS, mode); } catch {}
-      }
+      if (save) { try { localStorage.setItem(LS_TH_LYRICS, mode); } catch {} }
       theaterEl.classList.remove('lyrics-overlay', 'lyrics-full');
       if (mode === 'overlay') {
         theaterEl.classList.add('lyrics-overlay');
-        thBtnLyrics.textContent = t('thLyricsOverlay');
+        thBtnLyrics.textContent = '📝 歌詞: 透過';
         thBtnLyrics.classList.add('active');
-        thBtnLyricsMode.textContent = t('thLyricsModeToFull');
-        thLyricsLabel.textContent = t('thLyricsLblOverlay');
+        thBtnLyricsMode.textContent = '⛶ リリック全画面';
+        thLyricsLabel.textContent = '📝 LYRICS · 透過';
       } else if (mode === 'full') {
         theaterEl.classList.add('lyrics-full');
-        thBtnLyrics.textContent = t('thLyricsFull');
+        thBtnLyrics.textContent = '📝 歌詞: 全画面';
         thBtnLyrics.classList.add('active');
-        thBtnLyricsMode.textContent = t('thLyricsModeToOverlay');
-        thLyricsLabel.textContent = t('thLyricsLblFull');
+        thBtnLyricsMode.textContent = '🖼 透過に戻す';
+        thLyricsLabel.textContent = '📝 LYRICS · FULLSCREEN';
       } else {
-        thBtnLyrics.textContent = t('thLyricsOff');
+        thBtnLyrics.textContent = '📝 歌詞: OFF';
         thBtnLyrics.classList.remove('active');
       }
       thLyricsPosReady = false;
@@ -1967,20 +935,18 @@
     function cycleTheaterLyricsMode() {
       const next = theaterLyricsMode === 'off' ? 'overlay' : (theaterLyricsMode === 'overlay' ? 'full' : 'off');
       applyTheaterLyricsMode(next, true);
-      showToast(next === 'overlay' ? t('toastLyricsOverlay') : (next === 'full' ? t('toastLyricsFull') : t('toastLyricsOff')));
+      showToast(next === 'overlay' ? '📝 歌詞：透過 ON' : (next === 'full' ? '📝 歌詞：全画面フォーカス' : '📝 歌詞 OFF'));
       wakeTheaterHud();
     }
 
     function updateAutoScrollBtn() {
-      thBtnAutoScroll.textContent = thLyricsAutoScroll ? t('autoScrollOn') : t('autoScrollOff');
+      thBtnAutoScroll.textContent = thLyricsAutoScroll ? '📜 自動追従 ON' : '📜 自動追従 OFF';
       thBtnAutoScroll.classList.toggle('on', thLyricsAutoScroll);
     }
 
     function syncTheaterLyricsScroll(dtSec = 1 / 60) {
       if (!thLyricsScroll || !thLyricsInner) return;
-      if (!theaterOpen || theaterLyricsMode === 'off' || !thLyricsAutoScroll || thLyricsUserTouching) {
-        return;
-      }
+      if (!theaterOpen || theaterLyricsMode === 'off' || !thLyricsAutoScroll || thLyricsUserTouching) return;
       if (!audio.duration || !isFinite(audio.duration)) return;
       const maxScroll = thLyricsScroll.scrollHeight - thLyricsScroll.clientHeight;
       if (maxScroll <= 10) {
@@ -1988,22 +954,17 @@
         return;
       }
 
-      // Smooth continuous playback clock (eliminates audio.currentTime step quantization)
       const rawTime = audio.currentTime || 0;
       if (!smoothAudioClockReady || seeking || !isPlaying) {
         smoothAudioTime = rawTime;
         smoothAudioClockReady = true;
       } else {
-        smoothAudioTime += dtSec * (audio.playbackRate || 1);
+        smoothAudioTime += dtSec;
         const drift = rawTime - smoothAudioTime;
-        if (Math.abs(drift) > 0.35) {
-          smoothAudioTime = rawTime;
-        } else {
-          smoothAudioTime += drift * Math.min(1, dtSec * 4.0);
-        }
+        if (Math.abs(drift) > 0.35) smoothAudioTime = rawTime;
+        else smoothAudioTime += drift * Math.min(1, dtSec * 4.0);
       }
 
-      // Gentle lead/trail margin so intro doesn't rush and outro lands smoothly on the last line
       const ratio = Math.max(0, Math.min(1, (smoothAudioTime / audio.duration - 0.05) / 0.88));
       const targetTop = ratio * maxScroll;
 
@@ -2012,41 +973,32 @@
         thLyricsPosReady = true;
       } else {
         const diff = targetTop - thLyricsPos;
-        if (Math.abs(diff) > 120) {
-          // Fast smooth catch-up after big seek
-          thLyricsPos += diff * (1 - Math.exp(-dtSec * 10));
-        } else {
-          // Silky cinema-credit framerate-independent glide
-          thLyricsPos += diff * (1 - Math.exp(-dtSec * 5.2));
-        }
+        const speed = Math.abs(diff) > 120 ? 10 : 5.2;
+        thLyricsPos += diff * (1 - Math.exp(-dtSec * speed));
       }
 
       thLyricsPos = Math.max(0, Math.min(maxScroll, thLyricsPos));
-      // Hybrid integer scrollTop + GPU subpixel translate3d -> true 60/120fps butter-smooth glide!
       const intY = Math.floor(thLyricsPos);
       const fracY = thLyricsPos - intY;
-      if (thLyricsScroll.scrollTop !== intY) {
-        thLyricsScroll.scrollTop = intY;
-      }
+      if (thLyricsScroll.scrollTop !== intY) thLyricsScroll.scrollTop = intY;
       thLyricsInner.style.transform = `translate3d(0, ${(-fracY).toFixed(3)}px, 0)`;
     }
 
     function renderLyrics(tr) {
-      if (!lyricsBody) return;
       if (!tr) {
         lyricsTrackName.textContent = '—';
-        const emptyHtml = `<div class="lyric-empty">${t('lyricsEmpty')}</div>`;
+        const emptyHtml = '<div class="lyric-empty">曲を選ぶと歌詞が表示されるよ 🎧</div>';
         lyricsBody.innerHTML = emptyHtml;
-        if (thLyricsInner) thLyricsInner.innerHTML = emptyHtml;
+        thLyricsInner.innerHTML = emptyHtml;
         resetSmoothLyricsState(true);
         return;
       }
       lyricsTrackName.textContent = tr.title || '';
       const raw = (tr.lyrics || '').trim();
       if (!raw) {
-        const noHtml = `<div class="lyric-empty">${t('lyricsMissing')}</div>`;
+        const noHtml = '<div class="lyric-empty">この曲の歌詞は未登録だよ（🔄 更新を押してみてね）</div>';
         lyricsBody.innerHTML = noHtml;
-        if (thLyricsInner) thLyricsInner.innerHTML = noHtml;
+        thLyricsInner.innerHTML = noHtml;
         resetSmoothLyricsState(true);
         return;
       }
@@ -2054,123 +1006,12 @@
       lyricsBody.appendChild(buildLyricsFragment(raw));
       lyricsBody.scrollTop = 0;
 
-      if (thLyricsInner) {
-        thLyricsInner.innerHTML = '';
-        thLyricsInner.appendChild(buildLyricsFragment(raw));
-        resetSmoothLyricsState(true);
-      }
+      thLyricsInner.innerHTML = '';
+      thLyricsInner.appendChild(buildLyricsFragment(raw));
+      resetSmoothLyricsState(true);
     }
 
-    function applyDeckLanguage(lang, save = true) {
-      deckLang = lang === 'jp' ? 'jp' : 'en';
-      document.documentElement.lang = deckLang === 'jp' ? 'ja' : 'en';
-      if (save) {
-        try { localStorage.setItem(LS_LANG, deckLang); } catch {}
-      }
-      const sanctuaryHref = `../?lang=${deckLang}`;
-      if (lockBackLink) { lockBackLink.textContent = t('backSanctuary'); lockBackLink.href = sanctuaryHref; }
-      if (btnBackSanctuary) { btnBackSanctuary.textContent = t('backSanctuary'); btnBackSanctuary.href = sanctuaryHref; }
-      if (btnLockLang) btnLockLang.textContent = t('langBtn');
-      if (btnLang) btnLang.textContent = t('langBtn');
-      if (lockBadge) lockBadge.textContent = t('lockBadge');
-      if (lockSub) lockSub.innerHTML = t('lockSub');
-      if (passInput) passInput.placeholder = t('passPlaceholder');
-      if (rememberLabel) rememberLabel.textContent = t('rememberLabel');
-      if (unlockBtn && !unlockBtn.disabled) unlockBtn.textContent = t('unlockBtn');
-      if (lockHintTitle) lockHintTitle.textContent = t('lockHintTitle');
-      if (lockHintText) lockHintText.textContent = t('lockHintText');
-      if (lockSubBtn) lockSubBtn.textContent = t('lockSubBtn');
-
-      if (btnHouseSync) btnHouseSync.title = t('radioTitle');
-      if (btnTheater) btnTheater.textContent = t('theaterBtn');
-      if (btnSync && !btnSync.disabled) btnSync.textContent = t('syncBtn');
-      if (btnGuideEl) btnGuideEl.textContent = t('guideBtn');
-      if (btnLockEl) btnLockEl.textContent = t('lockBtn');
-      if (btnClearCache) btnClearCache.textContent = t('clearBtn');
-      if (cacheModeHint) cacheModeHint.textContent = t('cacheHint');
-      if (lyricsHeadLabel) lyricsHeadLabel.textContent = t('lyricsHead');
-      if (btnLyricsFs) btnLyricsFs.textContent = t('lyricsFsBtn');
-      if (btnLyricsToggle) btnLyricsToggle.textContent = lyricsCard.classList.contains('collapsed') ? t('lyricsShow') : t('lyricsHide');
-      if (searchInput) searchInput.placeholder = t('searchPlaceholder');
-      if (deckFootnote) deckFootnote.textContent = t('footnote');
-      if (thBtnClose) thBtnClose.textContent = t('thClose');
-      if (thBtnFit) thBtnFit.textContent = theaterFitCover ? t('thFitCover') : t('thFitContain');
-
-      updateNetBadge();
-      applyTheaterLyricsMode(theaterLyricsMode, false);
-      updateAutoScrollBtn();
-      updatePipButtons();
-      syncTheaterInfo();
-      if (manifest) {
-        plistTitle.textContent = t('plistTitle', manifest.tracks.length);
-        updateOfflineBanner();
-        renderList();
-        const curTr = currentIdx >= 0 ? manifest.tracks[currentIdx] : manifest.tracks[0];
-        if (curTr && !curTr.lyrics) renderLyrics(curTr);
-      } else {
-        stageTitle.textContent = t('stageDefaultTitle');
-        renderLyrics(null);
-      }
-    }
-
-    function toggleDeckLanguage() {
-      applyDeckLanguage(deckLang === 'en' ? 'jp' : 'en', true);
-    }
-    if (btnLockLang) btnLockLang.addEventListener('click', toggleDeckLanguage);
-    if (btnLang) btnLang.addEventListener('click', toggleDeckLanguage);
-
-    btnLyricsFs.addEventListener('click', () => {
-      applyTheaterLyricsMode('full', true);
-      openTheater();
-    });
-    btnLyricsToggle.addEventListener('click', () => {
-      const collapsed = lyricsCard.classList.toggle('collapsed');
-      btnLyricsToggle.textContent = collapsed ? t('lyricsShow') : t('lyricsHide');
-    });
-    btnLyricsSize.addEventListener('click', () => {
-      const lg = lyricsBody.classList.toggle('large');
-      btnLyricsSize.textContent = lg ? 'A-' : 'A+';
-    });
-    thBtnLyrics.addEventListener('click', (e) => {
-      e.stopPropagation();
-      cycleTheaterLyricsMode();
-    });
-    thBtnLyricsMode.addEventListener('click', (e) => {
-      e.stopPropagation();
-      applyTheaterLyricsMode(theaterLyricsMode === 'full' ? 'overlay' : 'full', true);
-      wakeTheaterHud();
-    });
-    thBtnAutoScroll.addEventListener('click', (e) => {
-      e.stopPropagation();
-      thLyricsAutoScroll = !thLyricsAutoScroll;
-      thLyricsUserTouching = false;
-      if (!thLyricsAutoScroll) {
-        resetSmoothLyricsState(false);
-      } else if (thLyricsScroll) {
-        thLyricsPos = thLyricsScroll.scrollTop;
-        thLyricsPosReady = true;
-      }
-      updateAutoScrollBtn();
-      wakeTheaterHud();
-    });
-    thLyricsPanel.addEventListener('click', (e) => e.stopPropagation());
-    function onUserManualLyricsScroll() {
-      thLyricsUserTouching = true;
-      if (thLyricsInner) thLyricsInner.style.transform = 'translate3d(0, 0, 0)';
-      clearTimeout(thLyricsScrollTimer);
-      thLyricsScrollTimer = setTimeout(() => {
-        thLyricsUserTouching = false;
-        if (thLyricsScroll) {
-          thLyricsPos = thLyricsScroll.scrollTop;
-          thLyricsPosReady = true;
-        }
-      }, 6000);
-    }
-    thLyricsScroll.addEventListener('wheel', onUserManualLyricsScroll, { passive: true });
-    thLyricsScroll.addEventListener('touchstart', onUserManualLyricsScroll, { passive: true });
-    applyTheaterLyricsMode(theaterLyricsMode, false);
-    updateAutoScrollBtn();
-
+    // ---------- Theater & PiP ----------
     function syncTheaterInfo() {
       const tr = currentIdx >= 0 && manifest ? manifest.tracks[currentIdx] : (manifest && manifest.tracks[0]);
       if (tr) {
@@ -2181,23 +1022,47 @@
         thBg.style.backgroundImage = `url('${cov}')`;
       }
       thPlay.textContent = isPlaying ? '⏸' : '▶';
-      thPill.textContent = houseSyncOn ? t('thPillLive') : t('thPillNormal');
-      thPill.classList.toggle('live', houseSyncOn);
-      thBtnSync.textContent = houseSyncOn ? t('thSyncOn') : t('thSyncOff');
-      thBtnSync.classList.toggle('active', houseSyncOn);
-      btnHouseSync.classList.toggle('sync-on', houseSyncOn);
-      btnHouseSync.textContent = houseSyncOn ? t('radioBtnOn') : t('radioBtn');
       syncPipInfo();
     }
 
-    // ---------- Picture-in-Picture Floating Mini Player (Document PiP + Video Canvas PiP Fallback) ----------
-    const btnPip = document.getElementById('btnPip');
-    const btnCoverPip = document.getElementById('btnCoverPip');
-    const thBtnPip = document.getElementById('thBtnPip');
+    function wakeTheaterHud() {
+      theaterEl.classList.remove('hud-idle');
+      clearTimeout(hudTimer);
+      if (theaterOpen) {
+        hudTimer = setTimeout(() => {
+          if (theaterOpen && isPlaying) theaterEl.classList.add('hud-idle');
+        }, 4000);
+      }
+    }
+
+    async function openTheater() {
+      theaterOpen = true;
+      theaterEl.classList.add('open');
+      syncTheaterInfo();
+      wakeTheaterHud();
+      requestWakeLock();
+      try {
+        if (document.documentElement.requestFullscreen && !document.fullscreenElement) {
+          await document.documentElement.requestFullscreen();
+        }
+      } catch {}
+    }
+
+    async function closeTheater() {
+      theaterOpen = false;
+      theaterEl.classList.remove('open', 'hud-idle');
+      clearTimeout(hudTimer);
+      try {
+        if (document.fullscreenElement && document.exitFullscreen) await document.exitFullscreen();
+      } catch {}
+      if (!isPlaying) releaseWakeLock();
+    }
 
     let pipWindow = null;
     let pipEls = null;
     let pipRafId = 0;
+    let pipSeeking = false;
+    let pipToastTimer = null;
 
     let vPipCanvas = null;
     let vPipCtx = null;
@@ -2210,31 +1075,26 @@
 
     function updatePipButtons() {
       const active = Boolean(pipWindow || vPipActive);
-      btnPip.classList.toggle('sync-on', active);
-      btnPip.textContent = active ? t('pipBtnOn') : t('pipBtn');
+      btnPip.classList.toggle('active-glow', active);
+      btnPip.textContent = active ? '🪟 小窓 ON' : '🪟 ミニ小窓';
       btnCoverPip.classList.toggle('pip-on', active);
-      thBtnPip.textContent = active ? t('thPipOn') : t('thPipOff');
+      thBtnPip.textContent = active ? '🪟 小窓 OFF' : '🪟 ミニ小窓';
     }
 
     function getCurrentTrackMeta() {
       const tr = currentIdx >= 0 && manifest ? manifest.tracks[currentIdx] : (manifest && manifest.tracks[0]);
-      const title = tr ? tr.title : 'TSUMUGI // PRIVATE DECK';
+      const title = tr ? tr.title : 'TSUMUGI // HOME DECK';
       const sub = tr ? `Track ${tr.num} · ${tr.chapter}` : 'Project RESONANCE';
       const cov = (tr && coverUrlCache.get(trackKey(tr))) || stageCover.src || './icon-512.png';
       return { tr, title, sub, cov };
     }
-
-    let pipSeeking = false;
-    let pipToastTimer = null;
 
     function showPipToast(msg) {
       if (!pipEls || !pipEls.toast) return;
       pipEls.toast.textContent = msg;
       pipEls.toast.classList.add('show');
       clearTimeout(pipToastTimer);
-      pipToastTimer = setTimeout(() => {
-        if (pipEls && pipEls.toast) pipEls.toast.classList.remove('show');
-      }, 1500);
+      pipToastTimer = setTimeout(() => { if (pipEls && pipEls.toast) pipEls.toast.classList.remove('show'); }, 1500);
     }
 
     function syncPipProgress() {
@@ -2277,8 +1137,6 @@
       if (!pipWindow || !pipEls) return;
       const tick = () => {
         if (!pipWindow || pipWindow.closed || !pipEls) return;
-        // Advance phase even if main tab is throttled in the background
-        if (document.hidden) phase += isPlaying ? 0.085 : 0.02;
         renderEqOn(pipEls.eqCtx, pipEls.eqCanvas.width, pipEls.eqCanvas.height, 32, true);
         pipRafId = pipWindow.requestAnimationFrame(tick);
       };
@@ -2288,19 +1146,19 @@
     async function openDocumentPip() {
       const win = await window.documentPictureInPicture.requestWindow({ width: 384, height: 224 });
       pipWindow = win;
-      win.document.title = 'TSUMUGI // MINI DECK';
+      win.document.title = 'TSUMUGI // MINI';
       const style = win.document.createElement('style');
       style.textContent = `
         * { box-sizing: border-box; margin: 0; padding: 0; }
         html, body { width: 100%; height: 100%; overflow: hidden; background: #090b13; color: #f4f7ff; font-family: "Segoe UI", "Hiragino Sans", "Yu Gothic UI", sans-serif; user-select: none; }
         .wrap { position: relative; width: 100%; height: 100%; overflow: hidden; }
-        .art { width: 100%; height: 100%; object-fit: cover; object-position: center 22%; display: block; transition: transform 0.35s ease; }
+        .art { width: 100%; height: 100%; object-fit: cover; object-position: center 22%; display: block; }
         .grad { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(8,10,18,0.18) 0%, rgba(8,10,18,0.08) 32%, rgba(8,10,18,0.92) 100%); pointer-events: none; }
         .eq { position: absolute; left: 8px; right: 8px; bottom: 52px; width: calc(100% - 16px); height: 40px; pointer-events: none; }
         .meta { position: absolute; left: 10px; right: 10px; bottom: 18px; display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; pointer-events: none; }
         .meta-l { min-width: 0; flex: 1; }
         .title { font-size: 13px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 2px 8px rgba(0,0,0,0.85); }
-        .sub { font-size: 10px; color: #8ACCE8; font-weight: 700; letter-spacing: 0.04em; text-shadow: 0 1px 6px rgba(0,0,0,0.9); }
+        .sub { font-size: 10px; color: #8ACCE8; font-weight: 700; text-shadow: 0 1px 6px rgba(0,0,0,0.9); }
         .time { font-size: 10px; color: rgba(244,247,255,0.86); font-variant-numeric: tabular-nums; flex-shrink: 0; text-shadow: 0 1px 6px rgba(0,0,0,0.9); }
         .seek-wrap { position: absolute; left: 0; right: 0; bottom: 0; height: 18px; display: flex; align-items: flex-end; cursor: pointer; z-index: 6; }
         .prog-bg { position: relative; width: 100%; height: 4px; background: rgba(255,255,255,0.22); transition: height 0.14s ease; pointer-events: none; }
@@ -2311,7 +1169,7 @@
         .seek-wrap:hover .p-seek::-webkit-slider-thumb, .seek-wrap:active .p-seek::-webkit-slider-thumb { opacity: 1; transform: translateY(3px) scale(1); }
         .ctrl { position: absolute; inset: 0 0 46px 0; display: flex; align-items: center; justify-content: center; gap: 9px; background: rgba(7,10,20,0.34); opacity: 0; transition: opacity 0.2s ease; z-index: 4; }
         .wrap:hover .ctrl, .wrap.paused .ctrl { opacity: 1; }
-        .b { width: 34px; height: 34px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.28); background: rgba(9,11,19,0.72); color: #fff; font-size: 14px; display: grid; place-items: center; cursor: pointer; backdrop-filter: blur(8px); transition: transform 0.12s ease, border-color 0.15s ease; }
+        .b { width: 34px; height: 34px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.28); background: rgba(9,11,19,0.72); color: #fff; font-size: 14px; display: grid; place-items: center; cursor: pointer; backdrop-filter: blur(8px); }
         .b:hover { transform: scale(1.08); border-color: #8ACCE8; }
         .b-play { width: 44px; height: 44px; font-size: 18px; background: linear-gradient(135deg, #8ACCE8, #9FA8E2, #FFA590); color: #090b13; border: none; font-weight: 900; box-shadow: 0 4px 18px rgba(138,204,232,0.5); }
         .p-toast { position: absolute; top: 8px; left: 50%; transform: translateX(-50%) translateY(-8px); background: rgba(9,11,19,0.88); border: 1px solid rgba(138,204,232,0.55); color: #f4f7ff; padding: 4px 11px; border-radius: 999px; font-size: 11px; font-weight: 700; opacity: 0; pointer-events: none; transition: all 0.18s ease; z-index: 10; white-space: nowrap; }
@@ -2325,11 +1183,11 @@
           <div class="p-toast" id="pToast"></div>
           <canvas class="eq" id="pEq" width="360" height="40"></canvas>
           <div class="ctrl">
-            <button class="b" id="pPrev" title="前の曲 (Ctrl+← / P)">⏮</button>
-            <button class="b" id="pBack10" title="10秒戻す (←)">↺</button>
-            <button class="b b-play" id="pPlay" title="再生 / 一時停止 (Space)">▶</button>
-            <button class="b" id="pFwd10" title="10秒送る (→)">↻</button>
-            <button class="b" id="pNext" title="次の曲 (Ctrl+→ / N)">⏭</button>
+            <button class="b" id="pPrev" title="前の曲">⏮</button>
+            <button class="b" id="pBack10" title="10秒戻す">↺</button>
+            <button class="b b-play" id="pPlay" title="再生 / 一時停止">▶</button>
+            <button class="b" id="pFwd10" title="10秒送る">↻</button>
+            <button class="b" id="pNext" title="次の曲">⏭</button>
           </div>
           <div class="meta">
             <div class="meta-l">
@@ -2338,19 +1196,19 @@
             </div>
             <div class="time" id="pTime">0:00 / 0:00</div>
           </div>
-          <div class="seek-wrap" id="pSeekWrap" title="ドラッグ・クリックでシーク">
+          <div class="seek-wrap">
             <div class="prog-bg"><div class="prog-fill" id="pProg"></div></div>
             <input type="range" class="p-seek" id="pSeek" min="0" max="1000" value="0" aria-label="ミニ小窓シークバー" />
           </div>
         </div>
       `;
-      const eqCanvas = win.document.getElementById('pEq');
+      const pEq = win.document.getElementById('pEq');
       pipEls = {
         wrap: win.document.getElementById('pWrap'),
         cover: win.document.getElementById('pCover'),
         toast: win.document.getElementById('pToast'),
-        eqCanvas,
-        eqCtx: eqCanvas.getContext('2d'),
+        eqCanvas: pEq,
+        eqCtx: pEq.getContext('2d'),
         title: win.document.getElementById('pTitle'),
         sub: win.document.getElementById('pSub'),
         time: win.document.getElementById('pTime'),
@@ -2364,31 +1222,21 @@
       };
       pipEls.play.addEventListener('click', () => togglePlayPause());
       pipEls.prev.addEventListener('click', () => {
-        if (houseSyncOn) { showPipToast(t('radioLockedSkip')); return; }
         if (audio.currentTime > 3) { audio.currentTime = 0; syncMediaPosition(); }
         else nextTrack(-1);
       });
-      pipEls.next.addEventListener('click', () => {
-        if (houseSyncOn) { showPipToast(t('radioLockedSkip')); return; }
-        nextTrack(1);
-      });
+      pipEls.next.addEventListener('click', () => nextTrack(1));
       pipEls.back10.addEventListener('click', () => seekBy(-10, true));
       pipEls.fwd10.addEventListener('click', () => seekBy(10, true));
       pipEls.seek.addEventListener('input', () => {
-        if (houseSyncOn) { showPipToast(t('radioLockedSeek')); return; }
         pipSeeking = true;
         seeking = true;
         const pct = pipEls.seek.value / 10;
         pipEls.progFill.style.width = `${pct}%`;
-        if (audio.duration) {
-          const t = (pipEls.seek.value / 1000) * audio.duration;
-          pipEls.time.textContent = `${fmtTime(t)} / ${fmtTime(audio.duration)}`;
-        }
+        if (audio.duration) pipEls.time.textContent = `${fmtTime((pipEls.seek.value / 1000) * audio.duration)} / ${fmtTime(audio.duration)}`;
       });
       pipEls.seek.addEventListener('change', () => {
-        if (!houseSyncOn && audio.duration) {
-          audio.currentTime = (pipEls.seek.value / 1000) * audio.duration;
-        }
+        if (audio.duration) audio.currentTime = (pipEls.seek.value / 1000) * audio.duration;
         pipSeeking = false;
         seeking = false;
         syncMediaPosition();
@@ -2405,37 +1253,28 @@
       syncPipInfo();
       updatePipButtons();
       startDocPipLoop();
-      showToast(t('pipOpened'));
+      showToast('🪟 ミニ小窓を開いたよ');
     }
 
     function drawVideoPipFrame() {
       if (!vPipCtx || !vPipCanvas) return;
-      const w = vPipCanvas.width, h = vPipCanvas.height;
-      const ctx = vPipCtx;
+      const w = vPipCanvas.width, h = vPipCanvas.height, ctx = vPipCtx;
       ctx.fillStyle = '#090b13';
       ctx.fillRect(0, 0, w, h);
-
       if (vPipImg && vPipImg.naturalWidth) {
-        const iw = vPipImg.naturalWidth, ih = vPipImg.naturalHeight;
-        const scale = Math.max(w / iw, h / ih);
-        const dw = iw * scale, dh = ih * scale;
-        const dx = (w - dw) / 2;
-        const dy = (h - dh) * 0.22;
-        ctx.drawImage(vPipImg, dx, dy, dw, dh);
+        const scale = Math.max(w / vPipImg.naturalWidth, h / vPipImg.naturalHeight);
+        const dw = vPipImg.naturalWidth * scale, dh = vPipImg.naturalHeight * scale;
+        ctx.drawImage(vPipImg, (w - dw) / 2, (h - dh) * 0.22, dw, dh);
       }
-
       const g = ctx.createLinearGradient(0, h * 0.35, 0, h);
       g.addColorStop(0, 'rgba(9,11,19,0)');
       g.addColorStop(1, 'rgba(9,11,19,0.9)');
       ctx.fillStyle = g;
       ctx.fillRect(0, 0, w, h);
-
-      // Draw real-time audio-reactive EQ-Eye bars (shared with Main Card, Theater & Document PiP)
       ctx.save();
       ctx.translate(14, h - 112);
       renderEqOn(ctx, w - 28, 56, 32, true);
       ctx.restore();
-
       const { title, sub } = getCurrentTrackMeta();
       ctx.fillStyle = '#f4f7ff';
       ctx.font = 'bold 22px "Segoe UI", "Hiragino Sans", sans-serif';
@@ -2443,14 +1282,9 @@
       ctx.fillStyle = '#8ACCE8';
       ctx.font = 'bold 14px "Segoe UI", "Hiragino Sans", sans-serif';
       ctx.fillText(sub, 18, h - 52);
-
-      // Progress bar
       const pct = audio.duration ? Math.min(1, Math.max(0, audio.currentTime / audio.duration)) : 0;
       const pGrad = ctx.createLinearGradient(0, 0, w, 0);
-      pGrad.addColorStop(0.0, '#8ACCE8');
-      pGrad.addColorStop(0.35, '#9FA8E2');
-      pGrad.addColorStop(0.7, '#FFA590');
-      pGrad.addColorStop(1.0, '#FFD479');
+      pGrad.addColorStop(0, '#8ACCE8'); pGrad.addColorStop(0.35, '#9FA8E2'); pGrad.addColorStop(0.7, '#FFA590'); pGrad.addColorStop(1, '#FFD479');
       ctx.fillStyle = 'rgba(255,255,255,0.22)';
       ctx.fillRect(0, h - 6, w, 6);
       ctx.fillStyle = pGrad;
@@ -2458,238 +1292,55 @@
     }
 
     async function openVideoCanvasPip() {
-      if (!document.pictureInPictureEnabled) {
-        showToast(t('pipUnsupported'));
-        return;
-      }
+      if (!document.pictureInPictureEnabled) { showToast('このブラウザはミニ小窓未対応だよ'); return; }
       if (!vPipCanvas) {
         vPipCanvas = document.createElement('canvas');
-        vPipCanvas.width = 640;
-        vPipCanvas.height = 360;
+        vPipCanvas.width = 640; vPipCanvas.height = 360;
         vPipCtx = vPipCanvas.getContext('2d');
         vPipVideo = document.createElement('video');
-        vPipVideo.muted = true;
-        vPipVideo.playsInline = true;
+        vPipVideo.muted = true; vPipVideo.playsInline = true;
         vPipVideo.style.cssText = 'position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;bottom:0;right:0;';
         document.body.appendChild(vPipVideo);
         vPipVideo.addEventListener('play', () => {
           if (vPipSyncing) return;
-          if (currentIdx === -1) playIndex(0);
-          else if (audio.paused) audio.play().catch(() => {});
+          if (currentIdx === -1) playIndex(0); else if (audio.paused) audio.play().catch(() => {});
         });
-        vPipVideo.addEventListener('pause', () => {
-          if (vPipSyncing) return;
-          if (!audio.paused) audio.pause();
-        });
+        vPipVideo.addEventListener('pause', () => { if (!vPipSyncing && !audio.paused) audio.pause(); });
         vPipVideo.addEventListener('leavepictureinpicture', () => {
-          vPipActive = false;
-          clearInterval(vPipTimer);
-          vPipTimer = null;
-          updatePipButtons();
+          vPipActive = false; clearInterval(vPipTimer); vPipTimer = null; updatePipButtons();
         });
       }
       vPipActive = true;
       vPipImgSrc = '';
       syncPipInfo();
       drawVideoPipFrame();
-      if (!vPipVideo.srcObject) {
-        vPipVideo.srcObject = vPipCanvas.captureStream(20);
-      }
+      if (!vPipVideo.srcObject) vPipVideo.srcObject = vPipCanvas.captureStream(20);
       vPipSyncing = true;
       await vPipVideo.play();
       await vPipVideo.requestPictureInPicture();
       setTimeout(() => { vPipSyncing = false; }, 150);
       clearInterval(vPipTimer);
-      vPipTimer = setInterval(() => {
-        if (!vPipActive) return;
-        if (document.hidden) phase += isPlaying ? 0.12 : 0.03;
-        drawVideoPipFrame();
-      }, 50);
+      vPipTimer = setInterval(() => { if (vPipActive) drawVideoPipFrame(); }, 50);
       updatePipButtons();
-      showToast(t('pipOpened'));
+      showToast('🪟 ミニ小窓を開いたよ');
     }
 
     async function togglePip() {
       try {
-        if (pipWindow && !pipWindow.closed) {
-          pipWindow.close();
-          return;
-        }
-        if (vPipActive && document.pictureInPictureElement) {
-          await document.exitPictureInPicture();
-          return;
-        }
+        if (pipWindow && !pipWindow.closed) { pipWindow.close(); return; }
+        if (vPipActive && document.pictureInPictureElement) { await document.exitPictureInPicture(); return; }
         if (theaterOpen) closeTheater();
-        if ('documentPictureInPicture' in window) {
-          await openDocumentPip();
-        } else {
-          await openVideoCanvasPip();
-        }
+        if ('documentPictureInPicture' in window) await openDocumentPip();
+        else await openVideoCanvasPip();
       } catch (e) {
-        // Fallback to Video Canvas PiP if Document PiP was blocked/unsupported
         if (!vPipActive && document.pictureInPictureEnabled) {
           try { await openVideoCanvasPip(); return; } catch {}
         }
-        showToast(t('pipError', e.message || e));
+        showToast(`ミニ小窓エラー: ${e.message || e}`);
       }
     }
 
-    function wakeTheaterHud() {
-      theaterEl.classList.remove('hud-idle');
-      clearTimeout(hudTimer);
-      if (theaterOpen) {
-        hudTimer = setTimeout(() => {
-          if (theaterOpen && isPlaying) theaterEl.classList.add('hud-idle');
-        }, 4000);
-      }
-    }
-
-    async function openTheater() {
-      theaterOpen = true;
-      theaterEl.classList.add('open');
-      syncTheaterInfo();
-      wakeTheaterHud();
-      requestWakeLock();
-      try {
-        if (document.documentElement.requestFullscreen && !document.fullscreenElement) {
-          await document.documentElement.requestFullscreen();
-        }
-      } catch {}
-    }
-
-    async function closeTheater() {
-      theaterOpen = false;
-      theaterEl.classList.remove('open', 'hud-idle');
-      clearTimeout(hudTimer);
-      try {
-        if (document.fullscreenElement && document.exitFullscreen) {
-          await document.exitFullscreen();
-        }
-      } catch {}
-      if (!isPlaying) releaseWakeLock();
-    }
-
-    async function alignToHouseSync(forcePlay = false, isPeriodicCheck = false) {
-      if (!houseSyncOn || !manifest || !manifest.tracks.length) return;
-      if (radioAlignInFlight || playInProgress) return;
-      const target = computeHouseSyncTarget();
-      if (!target) return;
-
-      // Never rewind back to a track that just finished playing within the last 25 seconds!
-      if (target.idx === lastEndedFromIdx && (Date.now() - lastEndedAtMs) < 25000) {
-        return;
-      }
-
-      const hasAudio = Boolean(audio.src && audio.src !== SILENT_WAV);
-      const curTime = audio.currentTime || 0;
-      const curDur = (isFinite(audio.duration) && audio.duration > 1) ? audio.duration : 0;
-
-      // During gentle periodic checks while playing normally, NEVER cut off track boundaries or cause jitter!
-      if (isPeriodicCheck) {
-        if (!hasAudio || audio.paused) return;
-        if (curDur > 0) {
-          const nearEnd = (curDur - curTime) < 20;
-          const nearStart = curTime < 15;
-          if (nearEnd || nearStart) return;
-        }
-        if (currentIdx !== target.idx) {
-          const nextExpected = (currentIdx + 1) % manifest.tracks.length;
-          if (target.idx === nextExpected && target.offset < 25) return;
-          const prevExpected = (currentIdx - 1 + manifest.tracks.length) % manifest.tracks.length;
-          if (target.idx === prevExpected) return;
-        }
-      }
-
-      radioAlignInFlight = true;
-      try {
-        if (currentIdx !== target.idx || !hasAudio) {
-          await playIndex(target.idx, true);
-        } else {
-          const diff = Math.abs(curTime - target.offset);
-          const threshold = isPeriodicCheck ? 3.5 : 1.2;
-          if (diff > threshold && curDur > 1) {
-            audio.currentTime = Math.min(target.offset, Math.max(0, curDur - 0.5));
-            syncMediaPosition();
-          }
-          if (forcePlay && audio.paused) {
-            audio.playbackRate = 1.0;
-            await audio.play().catch(() => {
-              showToast(t('tapPlayStart'));
-            });
-          }
-        }
-      } finally {
-        radioAlignInFlight = false;
-      }
-      syncTheaterInfo();
-    }
-
-    async function toggleHouseSync() {
-      // Unlock audio element synchronously inside click handler for mobile browsers / Safari
-      unlockAudioGesture();
-      houseSyncOn = !houseSyncOn;
-      clearInterval(houseSyncTimer);
-      if (houseSyncOn) {
-        shuffleOn = false;
-        btnShuffle.classList.remove('active');
-        repeatMode = 'all';
-        btnRepeat.textContent = '🔁';
-        btnRepeat.classList.add('active');
-        speedIdx = 1;
-        audio.playbackRate = 1.0;
-        btnSpeed.textContent = '1.0x';
-        syncTheaterInfo();
-        await calibrateServerClockAndManifest();
-        const target = computeHouseSyncTarget();
-        const tr = target && manifest ? manifest.tracks[target.idx] : null;
-        showToast(tr
-          ? t('radioOnToast', tr.num, tr.title, fmtTime(target.offset))
-          : t('radioOnFallback'));
-        await alignToHouseSync(true, false);
-        houseSyncTimer = setInterval(() => {
-          if (houseSyncOn && isPlaying && !radioAlignInFlight) alignToHouseSync(false, true);
-        }, 15000);
-      } else {
-        radioAlignInFlight = false;
-        syncTheaterInfo();
-        showToast(t('radioOffToast'));
-      }
-    }
-
-    function showToast(msg) {
-      toastEl.textContent = msg;
-      toastEl.classList.add('show');
-      clearTimeout(showToast._t);
-      showToast._t = setTimeout(() => toastEl.classList.remove('show'), 2600);
-    }
-
-    function fmtTime(sec) {
-      if (!isFinite(sec) || sec < 0) return '0:00';
-      const m = Math.floor(sec / 60);
-      const s = Math.floor(sec % 60);
-      return `${m}:${String(s).padStart(2, '0')}`;
-    }
-
-    function updateNetBadge() {
-      netBadge.textContent = navigator.onLine ? t('netOnline') : t('netOffline');
-    }
-    window.addEventListener('online', updateNetBadge);
-    window.addEventListener('offline', updateNetBadge);
-
-    function trackKey(tr) {
-      return tr.id || tr.num;
-    }
-
-    async function dbDelete(id) {
-      const db = await getDB();
-      return new Promise((res, rej) => {
-        const tx = db.transaction(STORE, 'readwrite');
-        tx.objectStore(STORE).delete(id);
-        tx.oncomplete = () => res();
-        tx.onerror = () => rej(tx.error);
-      });
-    }
-
+    // ---------- Vault & Playback ----------
     async function loadVaultMeta(forceRefresh = false) {
       if (vaultMeta && !forceRefresh) return vaultMeta;
       try {
@@ -2699,19 +1350,16 @@
           await dbPut('__meta__', { json: vaultMeta });
           return vaultMeta;
         }
-      } catch (e) {}
+      } catch {}
       const cached = await dbGet('__meta__');
-      if (cached && cached.json) {
-        vaultMeta = cached.json;
-        return vaultMeta;
-      }
-      throw new Error(t('metaErr'));
+      if (cached && cached.json) { vaultMeta = cached.json; return vaultMeta; }
+      throw new Error('データの読み込みに失敗しました');
     }
 
     async function unlockWithPasscode(passcode, silent = false) {
       lockErr.textContent = '';
       unlockBtn.disabled = true;
-      unlockBtn.textContent = t('unlockingBtn');
+      unlockBtn.textContent = '🔓 解除中...';
       try {
         const meta = await loadVaultMeta(true);
         const key = await deriveAesKey(passcode, meta.salt, meta.iterations);
@@ -2725,64 +1373,51 @@
             await dbPut('__manifest__', { json: manifestJson, version: meta.version });
           }
         } catch (e) {
-          // If offline, try cached manifest after verifying passcode against cached verifier
           const cachedM = await dbGet('__manifest__');
           if (!navigator.onLine && cachedM && cachedM.json) {
-            const checkBuf = b64ToBytes(meta.verifier);
-            const checkPlain = await decryptBuffer(key, checkBuf.buffer);
-            if (new TextDecoder().decode(checkPlain) === 'TSUMUGI_OK') {
-              manifestJson = cachedM.json;
-            }
+            const checkPlain = await decryptBuffer(key, b64ToBytes(meta.verifier).buffer);
+            if (new TextDecoder().decode(checkPlain) === 'TSUMUGI_OK') manifestJson = cachedM.json;
           } else {
             throw e;
           }
         }
 
-        if (!manifestJson) throw new Error(t('wrongKey'));
+        if (!manifestJson) throw new Error('パスコードが違います');
 
         aesKey = key;
         manifest = manifestJson;
         window.__deckPasscode = passcode;
-        if (rememberChk.checked) {
-          localStorage.setItem(LS_PASS, passcode);
-        } else {
-          localStorage.removeItem(LS_PASS);
-        }
+        if (rememberChk.checked) localStorage.setItem(LS_PASS, passcode);
+        else localStorage.removeItem(LS_PASS);
 
         lockScreen.classList.add('hidden');
         appEl.classList.remove('hidden');
         await enterPlayer();
-      } catch (err) {
+      } catch {
         if (!silent) {
-          lockErr.textContent = t('wrongKey');
+          lockErr.textContent = 'パスコードが違うよ';
           lockBox.classList.remove('shake');
           void lockBox.offsetWidth;
           lockBox.classList.add('shake');
         }
       } finally {
         unlockBtn.disabled = false;
-        unlockBtn.textContent = t('unlockBtn');
+        unlockBtn.textContent = '🔓 開く';
       }
     }
 
     async function syncLatestPlaylist() {
-      if (!navigator.onLine) {
-        showToast(t('needWifiSync'));
-        return;
-      }
+      if (!navigator.onLine) { showToast('オンライン時に更新してね'); return; }
       const pass = window.__deckPasscode || localStorage.getItem(LS_PASS);
-      if (!pass) {
-        showToast(t('needReunlock'));
-        return;
-      }
+      if (!pass) { showToast('もう一度パスコードで開いてね'); return; }
       btnSync.disabled = true;
-      btnSync.textContent = t('syncingBtn');
+      btnSync.textContent = '🔄 確認中...';
       try {
-        const prevVersion = manifest ? manifest.version : '';
+        const prevVer = manifest ? manifest.version : '';
         const meta = await loadVaultMeta(true);
         const key = await deriveAesKey(pass, meta.salt, meta.iterations);
         const res = await fetch(`./vault/manifest.enc?v=${encodeURIComponent(meta.version || '')}&t=${Date.now()}`, { cache: 'no-store' });
-        if (!res.ok) throw new Error(t('audioLoadFail'));
+        if (!res.ok) throw new Error('取得失敗');
         const plain = await decryptBuffer(key, await res.arrayBuffer());
         const nextManifest = JSON.parse(new TextDecoder().decode(plain));
         await dbPut('__manifest__', { json: nextManifest, version: meta.version });
@@ -2793,18 +1428,14 @@
         await enterPlayer();
 
         const unsaved = manifest.tracks.filter(t => !cachedAudioIds.has(trackKey(t))).length;
-        if (nextManifest.version !== prevVersion || unsaved > 0) {
-          showToast(unsaved > 0
-            ? t('syncDoneUnsaved', manifest.tracks.length, unsaved)
-            : t('syncDoneLatest', manifest.tracks.length));
-        } else {
-          showToast(t('syncAlreadyLatest', manifest.tracks.length));
-        }
+        showToast(nextManifest.version !== prevVer || unsaved > 0
+          ? `✨ 更新完了！全${manifest.tracks.length}曲（未保存 ${unsaved}曲）`
+          : `✅ すでに最新だよ（全${manifest.tracks.length}曲）`);
       } catch (e) {
-        showToast(t('syncFailed', e.message));
+        showToast(`更新できなかったよ: ${e.message}`);
       } finally {
         btnSync.disabled = false;
-        btnSync.textContent = t('syncBtn');
+        btnSync.textContent = '🔄 更新';
       }
     }
 
@@ -2839,11 +1470,9 @@
       const cacheKey = `audio_${k}`;
       const rec = await dbGet(cacheKey);
       if (rec && rec.blob) return rec.blob;
-      if (!navigator.onLine) {
-        throw new Error(t('offlineNotSaved'));
-      }
+      if (!navigator.onLine) throw new Error('この曲はまだオフライン保存されていないよ');
       const res = await fetch(`./vault/${tr.audioEnc}?v=${encodeURIComponent(manifest.version || '')}`);
-      if (!res.ok) throw new Error(t('audioLoadFail'));
+      if (!res.ok) throw new Error('音源の読み込みに失敗しました');
       const plain = await decryptBuffer(aesKey, await res.arrayBuffer());
       const blob = new Blob([plain], { type: tr.mime || 'audio/mpeg' });
       await dbPut(cacheKey, { blob });
@@ -2855,51 +1484,43 @@
     function updateOfflineBanner() {
       const total = manifest.tracks.length;
       const saved = manifest.tracks.filter(tr => cachedAudioIds.has(trackKey(tr))).length;
-      const mb = manifest.totalMB || '145';
+      const mb = manifest.totalMB || '150';
       if (saved === total) {
-        offlineStatus.innerHTML = t('offlineAllHtml', total);
-        btnCacheAll.textContent = t('offlineAllBtn');
+        offlineStatus.innerHTML = `<span class="offline-ok">✅ 全${total}曲 保存済み</span>（オフライン再生OK）`;
+        btnCacheAll.textContent = '✅ 保存済み';
       } else {
-        offlineStatus.innerHTML = t('offlinePartHtml', saved, total, mb);
-        btnCacheAll.textContent = t('offlinePartBtn', total - saved);
+        offlineStatus.innerHTML = `オフライン保存: <strong>${saved} / ${total} 曲</strong>（約${mb}MB）`;
+        btnCacheAll.textContent = `📥 残り${total - saved}曲を保存`;
       }
     }
 
     async function cacheAllTracks() {
       if (busyCaching) return;
-      if (!navigator.onLine) {
-        showToast(t('needWifiSave'));
-        return;
-      }
+      if (!navigator.onLine) { showToast('Wi-Fi接続中に保存してね'); return; }
       busyCaching = true;
       btnCacheAll.disabled = true;
       progWrap.classList.add('show');
-
-      if (navigator.storage && navigator.storage.persist) {
-        navigator.storage.persist().catch(() => {});
-      }
+      if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 
       const total = manifest.tracks.length;
       let done = 0;
       try {
         for (const tr of manifest.tracks) {
           const k = trackKey(tr);
-          progText.textContent = t('savingProg', done + 1, total, tr.title);
+          progText.textContent = `保存中 (${done + 1}/${total}): ${tr.title}`;
           progFill.style.width = `${Math.round((done / total) * 100)}%`;
           await getCoverUrl(tr);
-          if (!cachedAudioIds.has(k)) {
-            await getAudioBlob(tr);
-          }
+          if (!cachedAudioIds.has(k)) await getAudioBlob(tr);
           done++;
           progFill.style.width = `${Math.round((done / total) * 100)}%`;
           renderList();
         }
-        progText.textContent = t('savingDone', total);
-        showToast(t('savingDoneToast', total));
-        setTimeout(() => progWrap.classList.remove('show'), 2600);
+        progText.textContent = `✨ 全${total}曲の保存完了！`;
+        showToast(`✨ 全${total}曲をオフライン保存したよ`);
+        setTimeout(() => progWrap.classList.remove('show'), 2200);
       } catch (e) {
-        progText.textContent = t('savingInterrupted', e.message);
-        showToast(t('savingInterruptedToast'));
+        progText.textContent = `保存中断: ${e.message}`;
+        showToast('保存が途中で止まったよ');
       } finally {
         busyCaching = false;
         btnCacheAll.disabled = false;
@@ -2911,23 +1532,17 @@
     async function enterPlayer() {
       updateNetBadge();
       const validIds = new Set(manifest.tracks.map(t => trackKey(t)));
-      const keys = await dbGetAllKeys();
-      // Clean up legacy numeric keys or removed tracks to keep phone storage tidy
-      for (const rawKey of keys) {
+      for (const rawKey of await dbGetAllKeys()) {
         const s = String(rawKey);
-        if (s.startsWith('audio_') && !validIds.has(s.slice(6))) {
-          await dbDelete(rawKey).catch(() => {});
-        } else if (s.startsWith('cover_') && !validIds.has(s.slice(6))) {
-          await dbDelete(rawKey).catch(() => {});
-        }
+        if (s.startsWith('audio_') && !validIds.has(s.slice(6))) await dbDelete(rawKey).catch(() => {});
+        else if (s.startsWith('cover_') && !validIds.has(s.slice(6))) await dbDelete(rawKey).catch(() => {});
       }
       const freshKeys = await dbGetAllKeys();
       cachedAudioIds = new Set(freshKeys.filter(k => String(k).startsWith('audio_')).map(k => String(k).slice(6)));
-      plistTitle.textContent = t('plistTitle', manifest.tracks.length);
+      plistTitle.textContent = `紡 プレイリスト (全${manifest.tracks.length}曲)`;
       updateOfflineBanner();
       renderList();
 
-      // Load covers lazily in background
       for (const tr of manifest.tracks) {
         const k = trackKey(tr);
         getCoverUrl(tr).then((url) => {
@@ -2972,7 +1587,7 @@
             <div class="r-title">${tr.title}</div>
             <div class="r-meta">
               <span>${tr.chapter}</span>
-              ${isOff ? `<span class="tag-off">${t('tagSaved')}</span>` : `<span class="tag-net">${t('tagOnline')}</span>`}
+              ${isOff ? '<span class="tag-off">✓ 保存済</span>' : '<span class="tag-net">未保存</span>'}
             </div>
           </div>
           <div class="r-dur">${tr.duration}</div>
@@ -2989,18 +1604,17 @@
         try {
           navigator.mediaSession.setPositionState({
             duration: audio.duration,
-            playbackRate: audio.playbackRate || 1,
+            playbackRate: 1,
             position: Math.min(audio.currentTime || 0, audio.duration),
           });
         } catch {}
       }
     }
 
-    async function playIndex(idx, useLiveSyncOffset = false) {
+    async function playIndex(idx) {
       const tr = manifest.tracks[idx];
       if (!tr) return;
       const mySeq = ++playSeq;
-      playInProgress = true;
       currentIdx = idx;
       resetEqDynamics();
       stageTitle.textContent = tr.title;
@@ -3008,14 +1622,6 @@
       renderLyrics(tr);
       stageBadge.textContent = cachedAudioIds.has(trackKey(tr)) ? `${tr.chapter} // OFFLINE` : 'LOADING...';
       renderList();
-
-      let tempMuted = false;
-      const restoreMute = () => {
-        if (tempMuted) {
-          audio.muted = false;
-          tempMuted = false;
-        }
-      };
 
       try {
         const cov = await getCoverUrl(tr);
@@ -3027,67 +1633,19 @@
         const blob = await getAudioBlob(tr);
         if (mySeq !== playSeq) return;
 
-        // Cleanly stop previous track before swapping src so zero residual audio leaks
         try { audio.pause(); } catch {}
         if (activeAudioUrl) URL.revokeObjectURL(activeAudioUrl);
         activeAudioUrl = URL.createObjectURL(blob);
-
-        // Pre-compute whether we need an offset seek so we can mute during the brief 0:00 -> targetSec jump
-        const preTarget = (useLiveSyncOffset && houseSyncOn) ? computeHouseSyncTarget() : null;
-        const needsOffsetSeek = Boolean(preTarget && preTarget.idx === idx && preTarget.offset > 1.0);
-        if (needsOffsetSeek && !audio.muted) {
-          audio.muted = true;
-          tempMuted = true;
-        }
-
         audio.src = activeAudioUrl;
         audio.load();
-        audio.playbackRate = houseSyncOn ? 1.0 : speeds[speedIdx];
 
-        let initialSeekApplied = false;
-        const applyLiveSeekAndUnmute = () => {
-          if (mySeq !== playSeq) { restoreMute(); return; }
-          if (!needsOffsetSeek || initialSeekApplied || !houseSyncOn || currentIdx !== idx) {
-            if (!needsOffsetSeek) restoreMute();
-            return;
-          }
-          if (isFinite(audio.duration) && audio.duration > 1) {
-            initialSeekApplied = true;
-            const fresh = computeHouseSyncTarget();
-            const offset = (fresh && fresh.idx === idx) ? fresh.offset : (preTarget ? preTarget.offset : 0);
-            const targetSec = Math.min(offset, Math.max(0, audio.duration - 1.5));
-            if (Math.abs((audio.currentTime || 0) - targetSec) > 0.6) {
-              const onSeeked = () => { restoreMute(); };
-              audio.addEventListener('seeked', onSeeked, { once: true });
-              setTimeout(restoreMute, 350);
-              try { audio.currentTime = targetSec; } catch { restoreMute(); }
-            } else {
-              restoreMute();
-            }
-          }
-        };
-
-        if (needsOffsetSeek) {
-          audio.addEventListener('loadedmetadata', applyLiveSeekAndUnmute, { once: true });
-          audio.addEventListener('canplay', applyLiveSeekAndUnmute, { once: true });
-          audio.addEventListener('playing', applyLiveSeekAndUnmute, { once: true });
-        }
-
-        // Start playback (mobile Safari / WebViews require play() inside/after gesture)
         ensureAudioAnalyser();
         await audio.play();
-        if (mySeq !== playSeq) { restoreMute(); return; }
-        audioUnlocked = true;
-        if (needsOffsetSeek) {
-          applyLiveSeekAndUnmute();
-          setTimeout(restoreMute, 700);
-        }
+        if (mySeq !== playSeq) return;
 
-        // Pre-decode precision multi-band audio envelope in background (universal fallback so NO track ever desyncs!)
         buildAudioEnvelope(blob, trackKey(tr));
-
         requestWakeLock();
-        stageBadge.textContent = houseSyncOn ? `${tr.chapter} // LIVE RADIO` : `${tr.chapter} // RESONATING`;
+        stageBadge.textContent = `${tr.chapter} // PLAYING`;
         document.title = `${tr.title} — TSUMUGI`;
 
         if ('mediaSession' in navigator) {
@@ -3102,28 +1660,18 @@
         syncTheaterInfo();
         renderList();
       } catch (e) {
-        restoreMute();
         if (mySeq !== playSeq) return;
         stageBadge.textContent = 'TAP PLAY ▶';
-        showToast(e && e.name === 'NotAllowedError'
-          ? t('tapPlayStart')
-          : (e.message || t('audioLoadFail')));
-      } finally {
-        if (mySeq === playSeq) playInProgress = false;
+        showToast(e && e.name === 'NotAllowedError' ? '▶ 再生ボタンを押してね' : (e.message || '読み込み失敗'));
       }
     }
 
     function nextTrack(dir = 1) {
       if (!manifest || !manifest.tracks.length) return;
-      const n = manifest.tracks.length;
-      // When offline, skip tracks not yet cached
       const pool = navigator.onLine
         ? manifest.tracks.map((_, i) => i)
         : manifest.tracks.map((tr, i) => (cachedAudioIds.has(trackKey(tr)) ? i : -1)).filter(i => i !== -1);
-      if (!pool.length) {
-        showToast(t('noOfflinePool'));
-        return;
-      }
+      if (!pool.length) { showToast('オフライン保存済みの曲がないよ'); return; }
       if (shuffleOn && pool.length > 1) {
         const cands = pool.filter(i => i !== currentIdx);
         playIndex(cands[Math.floor(Math.random() * cands.length)]);
@@ -3134,7 +1682,108 @@
       playIndex(pool[nextP]);
     }
 
-    // Audio Events
+    function updateAllSeekBars() {
+      if (!audio.duration || !isFinite(audio.duration)) return;
+      const pct = Math.min(100, Math.max(0, (audio.currentTime / audio.duration) * 100));
+      const v1000 = Math.round(pct * 10);
+      if (!seeking) {
+        seekBar.value = v1000;
+        thSeekBar.value = v1000;
+        thProgFill.style.width = `${pct}%`;
+        curTimeEl.textContent = fmtTime(audio.currentTime);
+        durTimeEl.textContent = fmtTime(audio.duration);
+        thTime.textContent = `${fmtTime(audio.currentTime)} / ${fmtTime(audio.duration)}`;
+      }
+      syncPipProgress();
+    }
+
+    function togglePlayPause() {
+      if (currentIdx === -1) { playIndex(0); return; }
+      if (audio.paused) audio.play().catch(() => {});
+      else audio.pause();
+    }
+
+    function seekBy(deltaSec, fromPip = false) {
+      if (!audio.duration || !isFinite(audio.duration)) return;
+      audio.currentTime = Math.max(0, Math.min(audio.duration, (audio.currentTime || 0) + deltaSec));
+      syncMediaPosition();
+      updateAllSeekBars();
+      const label = `${deltaSec > 0 ? '+' : ''}${deltaSec}秒 (${fmtTime(audio.currentTime)})`;
+      if (fromPip) showPipToast(label);
+      else showToast(deltaSec > 0 ? `⏩ ${label}` : `⏪ ${label}`);
+      if (theaterOpen) wakeTheaterHud();
+    }
+
+    function adjustVolume(delta, fromPip = false) {
+      audio.muted = false;
+      audio.volume = Math.max(0, Math.min(1, Math.round((audio.volume + delta) * 20) / 20));
+      const pct = Math.round(audio.volume * 100);
+      const msg = pct === 0 ? '🔇 音量 0%' : `🔊 音量 ${pct}%`;
+      if (fromPip) showPipToast(msg); else showToast(msg);
+      if (theaterOpen) wakeTheaterHud();
+    }
+
+    function handlePlayerKeydown(e, inPip = false) {
+      if (!lockScreen.classList.contains('hidden')) return;
+      const target = e.target;
+      const tag = target && target.tagName ? target.tagName.toUpperCase() : '';
+      const isTextInput = (tag === 'INPUT' && target.type !== 'range' && target.type !== 'button' && target.type !== 'checkbox')
+        || tag === 'TEXTAREA' || tag === 'SELECT' || (target && target.isContentEditable);
+      if (isTextInput) return;
+
+      const key = e.key, code = e.code;
+      if (key === 'Escape' && theaterOpen && !inPip) { e.preventDefault(); closeTheater(); return; }
+      if (code === 'Space' || key === ' ' || key === 'k' || key === 'K') {
+        e.preventDefault();
+        togglePlayPause();
+        if (inPip) showPipToast(audio.paused ? '⏸ 一時停止' : '▶ 再生');
+        if (theaterOpen) wakeTheaterHud();
+        return;
+      }
+      if (key === 'ArrowLeft') {
+        e.preventDefault();
+        if (e.ctrlKey || e.metaKey) {
+          if (audio.currentTime > 3) { audio.currentTime = 0; syncMediaPosition(); updateAllSeekBars(); }
+          else nextTrack(-1);
+          if (theaterOpen) wakeTheaterHud();
+        } else seekBy(e.shiftKey ? -10 : -5, inPip);
+        return;
+      }
+      if (key === 'ArrowRight') {
+        e.preventDefault();
+        if (e.ctrlKey || e.metaKey) { nextTrack(1); if (theaterOpen) wakeTheaterHud(); }
+        else seekBy(e.shiftKey ? 10 : 5, inPip);
+        return;
+      }
+      if (key === 'j' || key === 'J') { e.preventDefault(); seekBy(-10, inPip); return; }
+      if (key === 'l' || key === 'L') { e.preventDefault(); seekBy(10, inPip); return; }
+      if (key === 'n' || key === 'N') { e.preventDefault(); nextTrack(1); if (theaterOpen) wakeTheaterHud(); return; }
+      if (key === 'p' || key === 'P') {
+        e.preventDefault();
+        if (audio.currentTime > 3) { audio.currentTime = 0; syncMediaPosition(); updateAllSeekBars(); }
+        else nextTrack(-1);
+        if (theaterOpen) wakeTheaterHud();
+        return;
+      }
+      if (key === 'ArrowUp') { e.preventDefault(); adjustVolume(0.05, inPip); return; }
+      if (key === 'ArrowDown') { e.preventDefault(); adjustVolume(-0.05, inPip); return; }
+      if (key === 'm' || key === 'M') {
+        e.preventDefault();
+        audio.muted = !audio.muted;
+        const msg = audio.muted ? '🔇 ミュート' : `🔊 音量 ${Math.round(audio.volume * 100)}%`;
+        if (inPip) showPipToast(msg); else showToast(msg);
+        if (theaterOpen) wakeTheaterHud();
+        return;
+      }
+      if ((key === 'f' || key === 'F') && !inPip) { e.preventDefault(); if (theaterOpen) closeTheater(); else openTheater(); return; }
+      if ((key === 't' || key === 'T' || key === 'c' || key === 'C') && !inPip) {
+        e.preventDefault();
+        if (!theaterOpen) { applyTheaterLyricsMode('overlay', true); openTheater(); }
+        else cycleTheaterLyricsMode();
+      }
+    }
+
+    // ---------- Event Listeners ----------
     audio.addEventListener('play', () => {
       ensureAudioAnalyser();
       isPlaying = true;
@@ -3154,163 +1803,7 @@
       if (!theaterOpen) releaseWakeLock();
       renderList();
     });
-    function updateAllSeekBars() {
-      if (!audio.duration || !isFinite(audio.duration)) return;
-      const pct = Math.min(100, Math.max(0, (audio.currentTime / audio.duration) * 100));
-      const v1000 = Math.round(pct * 10);
-      if (!seeking) {
-        seekBar.value = v1000;
-        thSeekBar.value = v1000;
-        thProgFill.style.width = `${pct}%`;
-        curTimeEl.textContent = fmtTime(audio.currentTime);
-        durTimeEl.textContent = fmtTime(audio.duration);
-        thTime.textContent = `${fmtTime(audio.currentTime)} / ${fmtTime(audio.duration)}`;
-      }
-      syncPipProgress();
-    }
-
-    function togglePlayPause() {
-      if (currentIdx === -1) { houseSyncOn ? alignToHouseSync(true) : playIndex(0); return; }
-      if (audio.paused) { houseSyncOn ? alignToHouseSync(true) : audio.play(); }
-      else audio.pause();
-    }
-
-    function seekBy(deltaSec, fromPip = false) {
-      if (houseSyncOn) {
-        const msg = t('radioLockedSeek');
-        if (fromPip) showPipToast(msg); else showToast(msg);
-        return;
-      }
-      if (!audio.duration || !isFinite(audio.duration)) return;
-      audio.currentTime = Math.max(0, Math.min(audio.duration, (audio.currentTime || 0) + deltaSec));
-      syncMediaPosition();
-      updateAllSeekBars();
-      const unit = deckLang === 'jp' ? '秒' : 's';
-      const label = `${deltaSec > 0 ? '+' : ''}${deltaSec}${unit} (${fmtTime(audio.currentTime)})`;
-      if (fromPip) showPipToast(label);
-      else showToast(deltaSec > 0 ? `⏩ ${label}` : `⏪ ${label}`);
-      if (theaterOpen) wakeTheaterHud();
-    }
-
-    function adjustVolume(delta, fromPip = false) {
-      audio.muted = false;
-      audio.volume = Math.max(0, Math.min(1, Math.round((audio.volume + delta) * 20) / 20));
-      const pct = Math.round(audio.volume * 100);
-      const msg = pct === 0 ? t('volZero') : t('volPct', pct);
-      if (fromPip) showPipToast(msg); else showToast(msg);
-      if (theaterOpen) wakeTheaterHud();
-    }
-
-    function handlePlayerKeydown(e, inPip = false) {
-      if (!lockScreen.classList.contains('hidden')) return;
-      const target = e.target;
-      const tag = target && target.tagName ? target.tagName.toUpperCase() : '';
-      const isTextInput = (tag === 'INPUT' && target.type !== 'range' && target.type !== 'button' && target.type !== 'checkbox')
-        || tag === 'TEXTAREA' || tag === 'SELECT' || (target && target.isContentEditable);
-      if (isTextInput) return;
-
-      const key = e.key;
-      const code = e.code;
-
-      if (key === 'Escape' && theaterOpen && !inPip) {
-        e.preventDefault();
-        closeTheater();
-        return;
-      }
-      if (code === 'Space' || key === ' ' || key === 'k' || key === 'K') {
-        e.preventDefault();
-        togglePlayPause();
-        if (inPip) showPipToast(audio.paused ? t('pausedLabel') : t('playingLabel'));
-        if (theaterOpen) wakeTheaterHud();
-        return;
-      }
-      if (key === 'ArrowLeft') {
-        e.preventDefault();
-        if (e.ctrlKey || e.metaKey) {
-          if (houseSyncOn) { (inPip ? showPipToast : showToast)(t('radioLockedSkip')); return; }
-          if (audio.currentTime > 3) { audio.currentTime = 0; syncMediaPosition(); updateAllSeekBars(); }
-          else nextTrack(-1);
-          if (theaterOpen) wakeTheaterHud();
-        } else {
-          seekBy(e.shiftKey ? -10 : -5, inPip);
-        }
-        return;
-      }
-      if (key === 'ArrowRight') {
-        e.preventDefault();
-        if (e.ctrlKey || e.metaKey) {
-          if (houseSyncOn) { (inPip ? showPipToast : showToast)(t('radioLockedSkip')); return; }
-          nextTrack(1);
-          if (theaterOpen) wakeTheaterHud();
-        } else {
-          seekBy(e.shiftKey ? 10 : 5, inPip);
-        }
-        return;
-      }
-      if (key === 'j' || key === 'J') {
-        e.preventDefault();
-        seekBy(-10, inPip);
-        return;
-      }
-      if (key === 'l' || key === 'L') {
-        e.preventDefault();
-        seekBy(10, inPip);
-        return;
-      }
-      if (key === 'n' || key === 'N') {
-        e.preventDefault();
-        if (houseSyncOn) { (inPip ? showPipToast : showToast)(t('radioLockedSkip')); return; }
-        nextTrack(1);
-        if (theaterOpen) wakeTheaterHud();
-        return;
-      }
-      if (key === 'p' || key === 'P') {
-        e.preventDefault();
-        if (houseSyncOn) { (inPip ? showPipToast : showToast)(t('radioLockedSkip')); return; }
-        if (audio.currentTime > 3) { audio.currentTime = 0; syncMediaPosition(); updateAllSeekBars(); }
-        else nextTrack(-1);
-        if (theaterOpen) wakeTheaterHud();
-        return;
-      }
-      if (key === 'ArrowUp') {
-        e.preventDefault();
-        adjustVolume(0.05, inPip);
-        return;
-      }
-      if (key === 'ArrowDown') {
-        e.preventDefault();
-        adjustVolume(-0.05, inPip);
-        return;
-      }
-      if (key === 'm' || key === 'M') {
-        e.preventDefault();
-        audio.muted = !audio.muted;
-        const msg = audio.muted ? t('muteOn') : t('muteOff', Math.round(audio.volume * 100));
-        if (inPip) showPipToast(msg); else showToast(msg);
-        if (theaterOpen) wakeTheaterHud();
-        return;
-      }
-      if ((key === 'f' || key === 'F') && !inPip) {
-        e.preventDefault();
-        if (theaterOpen) closeTheater(); else openTheater();
-        return;
-      }
-      if ((key === 't' || key === 'T' || key === 'c' || key === 'C') && !inPip) {
-        e.preventDefault();
-        if (!theaterOpen) {
-          applyTheaterLyricsMode('overlay', true);
-          openTheater();
-        } else {
-          cycleTheaterLyricsMode();
-        }
-        return;
-      }
-    }
-
-    audio.addEventListener('timeupdate', () => {
-      if (seeking || !audio.duration) return;
-      updateAllSeekBars();
-    });
+    audio.addEventListener('timeupdate', () => { if (!seeking && audio.duration) updateAllSeekBars(); });
     audio.addEventListener('loadedmetadata', () => {
       durTimeEl.textContent = fmtTime(audio.duration);
       thTime.textContent = `${fmtTime(audio.currentTime)} / ${fmtTime(audio.duration)}`;
@@ -3321,66 +1814,31 @@
       smoothAudioClockReady = true;
       syncMediaPosition();
     });
-    audio.addEventListener('ratechange', syncMediaPosition);
     audio.addEventListener('ended', () => {
-      if (playInProgress) return;
-      if (houseSyncOn) {
-        lastEndedFromIdx = currentIdx;
-        lastEndedAtMs = Date.now();
-        const nextIdx = (currentIdx + 1) % manifest.tracks.length;
-        // Always glide cleanly into the next track from 0:00 — never jump back into the track that just ended!
-        playIndex(nextIdx, false);
-      } else if (repeatMode === 'one') {
-        audio.currentTime = 0;
-        audio.play();
-      } else if (repeatMode === 'all') {
-        nextTrack(1);
-      } else if (currentIdx < manifest.tracks.length - 1) {
-        nextTrack(1);
-      }
+      if (repeatMode === 'one') { audio.currentTime = 0; audio.play(); }
+      else if (repeatMode === 'all') nextTrack(1);
+      else if (currentIdx < manifest.tracks.length - 1) nextTrack(1);
     });
 
-    // Buttons
     unlockBtn.addEventListener('click', () => unlockWithPasscode(passInput.value.trim()));
-    passInput.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') unlockWithPasscode(passInput.value.trim());
-    });
-    btnPlay.addEventListener('click', () => {
-      if (currentIdx === -1) { houseSyncOn ? alignToHouseSync(true) : playIndex(0); return; }
-      if (audio.paused) { houseSyncOn ? alignToHouseSync(true) : audio.play(); }
-      else audio.pause();
-    });
+    passInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') unlockWithPasscode(passInput.value.trim()); });
+    btnPlay.addEventListener('click', togglePlayPause);
     btnPrev.addEventListener('click', () => {
       if (audio.currentTime > 3) { audio.currentTime = 0; syncMediaPosition(); }
       else nextTrack(-1);
     });
     btnNext.addEventListener('click', () => nextTrack(1));
-    btnBack10.addEventListener('click', () => {
-      audio.currentTime = Math.max(0, (audio.currentTime || 0) - 10);
-      syncMediaPosition();
-    });
-    btnFwd10.addEventListener('click', () => {
-      audio.currentTime = Math.min(audio.duration || 0, (audio.currentTime || 0) + 10);
-      syncMediaPosition();
-    });
+    btnBack10.addEventListener('click', () => seekBy(-10));
+    btnFwd10.addEventListener('click', () => seekBy(10));
     btnShuffle.addEventListener('click', () => {
       shuffleOn = !shuffleOn;
       btnShuffle.classList.toggle('active', shuffleOn);
-      showToast(shuffleOn ? t('shuffleOn') : t('shuffleOff'));
+      showToast(shuffleOn ? '🔀 シャッフル ON' : '🔀 シャッフル OFF');
     });
     btnRepeat.addEventListener('click', () => {
-      if (repeatMode === 'all') {
-        repeatMode = 'one'; btnRepeat.textContent = '🔂'; btnRepeat.classList.add('active'); showToast(t('repOne'));
-      } else if (repeatMode === 'one') {
-        repeatMode = 'off'; btnRepeat.textContent = '🔁'; btnRepeat.classList.remove('active'); showToast(t('repOff'));
-      } else {
-        repeatMode = 'all'; btnRepeat.textContent = '🔁'; btnRepeat.classList.add('active'); showToast(t('repAll'));
-      }
-    });
-    btnSpeed.addEventListener('click', () => {
-      speedIdx = (speedIdx + 1) % speeds.length;
-      audio.playbackRate = speeds[speedIdx];
-      btnSpeed.textContent = `${speeds[speedIdx]}x`;
+      if (repeatMode === 'all') { repeatMode = 'one'; btnRepeat.textContent = '🔂'; btnRepeat.classList.add('active'); showToast('🔂 1曲リピート'); }
+      else if (repeatMode === 'one') { repeatMode = 'off'; btnRepeat.textContent = '🔁'; btnRepeat.classList.remove('active'); showToast('🔁 リピート OFF'); }
+      else { repeatMode = 'all'; btnRepeat.textContent = '🔁'; btnRepeat.classList.add('active'); showToast('🔁 全曲リピート'); }
     });
     seekBar.addEventListener('input', () => {
       seeking = true;
@@ -3392,22 +1850,54 @@
       syncMediaPosition();
       updateAllSeekBars();
     });
+
+    btnLyricsFs.addEventListener('click', () => { applyTheaterLyricsMode('full', true); openTheater(); });
+    btnLyricsToggle.addEventListener('click', () => {
+      const collapsed = lyricsCard.classList.toggle('collapsed');
+      btnLyricsToggle.textContent = collapsed ? '開く' : '折りたたむ';
+    });
+    btnLyricsSize.addEventListener('click', () => {
+      const lg = lyricsBody.classList.toggle('large');
+      btnLyricsSize.textContent = lg ? 'A-' : 'A+';
+    });
+    thBtnLyrics.addEventListener('click', (e) => { e.stopPropagation(); cycleTheaterLyricsMode(); });
+    thBtnLyricsMode.addEventListener('click', (e) => {
+      e.stopPropagation();
+      applyTheaterLyricsMode(theaterLyricsMode === 'full' ? 'overlay' : 'full', true);
+      wakeTheaterHud();
+    });
+    thBtnAutoScroll.addEventListener('click', (e) => {
+      e.stopPropagation();
+      thLyricsAutoScroll = !thLyricsAutoScroll;
+      thLyricsUserTouching = false;
+      if (!thLyricsAutoScroll) resetSmoothLyricsState(false);
+      else { thLyricsPos = thLyricsScroll.scrollTop; thLyricsPosReady = true; }
+      updateAutoScrollBtn();
+      wakeTheaterHud();
+    });
+    thLyricsPanel.addEventListener('click', (e) => e.stopPropagation());
+    function onUserManualLyricsScroll() {
+      thLyricsUserTouching = true;
+      thLyricsInner.style.transform = 'translate3d(0, 0, 0)';
+      clearTimeout(thLyricsScrollTimer);
+      thLyricsScrollTimer = setTimeout(() => {
+        thLyricsUserTouching = false;
+        thLyricsPos = thLyricsScroll.scrollTop;
+        thLyricsPosReady = true;
+      }, 6000);
+    }
+    thLyricsScroll.addEventListener('wheel', onUserManualLyricsScroll, { passive: true });
+    thLyricsScroll.addEventListener('touchstart', onUserManualLyricsScroll, { passive: true });
+
     thSeekBar.addEventListener('click', (e) => e.stopPropagation());
     thSeekBar.addEventListener('input', () => {
-      if (houseSyncOn) { showToast(t('radioLockedSeek')); return; }
       seeking = true;
       wakeTheaterHud();
-      const pct = thSeekBar.value / 10;
-      thProgFill.style.width = `${pct}%`;
-      if (audio.duration) {
-        const t = (thSeekBar.value / 1000) * audio.duration;
-        thTime.textContent = `${fmtTime(t)} / ${fmtTime(audio.duration)}`;
-      }
+      thProgFill.style.width = `${thSeekBar.value / 10}%`;
+      if (audio.duration) thTime.textContent = `${fmtTime((thSeekBar.value / 1000) * audio.duration)} / ${fmtTime(audio.duration)}`;
     });
     thSeekBar.addEventListener('change', () => {
-      if (!houseSyncOn && audio.duration) {
-        audio.currentTime = (thSeekBar.value / 1000) * audio.duration;
-      }
+      if (audio.duration) audio.currentTime = (thSeekBar.value / 1000) * audio.duration;
       seeking = false;
       syncMediaPosition();
       updateAllSeekBars();
@@ -3415,10 +1905,18 @@
     });
     thBack10.addEventListener('click', (e) => { e.stopPropagation(); seekBy(-10); });
     thFwd10.addEventListener('click', (e) => { e.stopPropagation(); seekBy(10); });
+    thPlay.addEventListener('click', (e) => { e.stopPropagation(); togglePlayPause(); wakeTheaterHud(); });
+    thPrev.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (audio.currentTime > 3) { audio.currentTime = 0; syncMediaPosition(); }
+      else nextTrack(-1);
+      wakeTheaterHud();
+    });
+    thNext.addEventListener('click', (e) => { e.stopPropagation(); nextTrack(1); wakeTheaterHud(); });
+
     searchInput.addEventListener('input', renderList);
     btnCacheAll.addEventListener('click', cacheAllTracks);
     btnSync.addEventListener('click', syncLatestPlaylist);
-    btnHouseSync.addEventListener('click', toggleHouseSync);
     btnPip.addEventListener('click', togglePip);
     btnCoverPip.addEventListener('click', (e) => { e.stopPropagation(); togglePip(); });
     thBtnPip.addEventListener('click', (e) => { e.stopPropagation(); togglePip(); });
@@ -3426,46 +1924,26 @@
     btnCoverFs.addEventListener('click', (e) => { e.stopPropagation(); openTheater(); });
     coverBox.addEventListener('click', () => openTheater());
     thBtnClose.addEventListener('click', (e) => { e.stopPropagation(); closeTheater(); });
-    thBtnSync.addEventListener('click', (e) => { e.stopPropagation(); toggleHouseSync(); wakeTheaterHud(); });
     thBtnFit.addEventListener('click', (e) => {
       e.stopPropagation();
       theaterFitCover = !theaterFitCover;
       theaterEl.classList.toggle('fit-cover', theaterFitCover);
-      thBtnFit.textContent = theaterFitCover ? t('thFitCover') : t('thFitContain');
-      wakeTheaterHud();
-    });
-    thPlay.addEventListener('click', (e) => {
-      e.stopPropagation();
-      if (currentIdx === -1) { houseSyncOn ? alignToHouseSync(true) : playIndex(0); }
-      else if (audio.paused) { houseSyncOn ? alignToHouseSync(true) : audio.play(); }
-      else audio.pause();
-      wakeTheaterHud();
-    });
-    thPrev.addEventListener('click', (e) => {
-      e.stopPropagation();
-      if (houseSyncOn) { showToast(t('radioLockedSkip')); return; }
-      if (audio.currentTime > 3) { audio.currentTime = 0; syncMediaPosition(); }
-      else nextTrack(-1);
-      wakeTheaterHud();
-    });
-    thNext.addEventListener('click', (e) => {
-      e.stopPropagation();
-      if (houseSyncOn) { showToast(t('radioLockedSkip')); return; }
-      nextTrack(1);
+      thBtnFit.textContent = theaterFitCover ? '🖼 全体表示' : '🖼 全面フィット';
       wakeTheaterHud();
     });
     theaterEl.addEventListener('click', wakeTheaterHud);
     theaterEl.addEventListener('mousemove', wakeTheaterHud);
     theaterEl.addEventListener('touchstart', wakeTheaterHud, { passive: true });
     document.addEventListener('keydown', (e) => handlePlayerKeydown(e, false));
+
     btnClearCache.addEventListener('click', async () => {
-      if (!confirm(t('confirmClear'))) return;
+      if (!confirm('保存したオフライン音源キャッシュを削除する？')) return;
       await dbClear();
       cachedAudioIds.clear();
       coverUrlCache.clear();
       updateOfflineBanner();
       renderList();
-      showToast(t('clearedToast'));
+      showToast('🗑 キャッシュを削除したよ');
     });
     btnLock.addEventListener('click', () => {
       audio.pause();
@@ -3474,27 +1952,21 @@
       appEl.classList.add('hidden');
       lockScreen.classList.remove('hidden');
     });
-    document.getElementById('btnGuide').addEventListener('click', () => {
-      alert(t('guideAlert'));
-    });
 
-    // Bluetooth AVRCP / Media Session Full Support
+    // Bluetooth / Lock-Screen Media Session
     if ('mediaSession' in navigator) {
       const s = (a, fn) => { try { navigator.mediaSession.setActionHandler(a, fn); } catch {} };
       s('play', () => { if (currentIdx === -1) playIndex(0); else audio.play(); });
       s('pause', () => audio.pause());
       s('stop', () => { audio.pause(); audio.currentTime = 0; syncMediaPosition(); });
-      s('previoustrack', () => {
-        if (audio.currentTime > 3) { audio.currentTime = 0; syncMediaPosition(); }
-        else nextTrack(-1);
-      });
+      s('previoustrack', () => { if (audio.currentTime > 3) { audio.currentTime = 0; syncMediaPosition(); } else nextTrack(-1); });
       s('nexttrack', () => nextTrack(1));
       s('seekbackward', (d) => { audio.currentTime = Math.max(0, (audio.currentTime || 0) - ((d && d.seekOffset) || 10)); syncMediaPosition(); });
       s('seekforward', (d) => { audio.currentTime = Math.min(audio.duration || 0, (audio.currentTime || 0) + ((d && d.seekOffset) || 10)); syncMediaPosition(); });
       s('seekto', (d) => { if (d && d.seekTime != null) { audio.currentTime = Math.max(0, Math.min(audio.duration || 0, d.seekTime)); syncMediaPosition(); } });
     }
 
-    // Real-Time Audio-Reactive EQ-Eye Spectrum Engine v2 (High-Res 2048 FFT + Dynamic AGC + Universal Multi-Band Envelope)
+    // ---------- Real-Time Audio-Reactive EQ-Eye Spectrum Engine ----------
     const isIOS = /iP(hone|ad|od)/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
     let audioCtx = null;
     let analyser = null;
@@ -3502,17 +1974,14 @@
     let freqBins = null;
     let prevBins = null;
     let analyserFailed = false;
-    let silentFftFrames = 0;
     let eqAgcPeak = 0.35;
     let eqAgcFloor = 0.03;
     const audioEnvelopeCache = new Map();
     const audioEnvelopeLoading = new Set();
-    let phase = 0;
 
     function resetEqDynamics() {
       eqAgcPeak = 0.35;
       eqAgcFloor = 0.03;
-      silentFftFrames = 0;
       if (prevBins) prevBins.fill(0);
     }
 
@@ -3534,10 +2003,8 @@
           freqBins = new Uint8Array(analyser.frequencyBinCount);
           prevBins = new Float32Array(64);
         }
-        if (audioCtx.state === 'suspended') {
-          audioCtx.resume().catch(() => {});
-        }
-      } catch (e) {
+        if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+      } catch {
         analyserFailed = true;
       }
     }
@@ -3549,51 +2016,32 @@
       audioEnvelopeLoading.add(key);
       try {
         const tmpCtx = new AC();
-        const ab = await blob.arrayBuffer();
-        const audioBuf = await tmpCtx.decodeAudioData(ab.slice(0));
+        const audioBuf = await tmpCtx.decodeAudioData((await blob.arrayBuffer()).slice(0));
         const ch0 = audioBuf.getChannelData(0);
         const ch1 = audioBuf.numberOfChannels > 1 ? audioBuf.getChannelData(1) : ch0;
         const fps = 30;
         const step = Math.max(1, Math.floor(audioBuf.sampleRate / fps));
         const len = Math.ceil(ch0.length / step);
-        // 3-band real audio envelope: low (bass/kick via 1-pole LP), mid (vocals/piano), high (sparkle/hats via diff)
-        const lowArr = new Float32Array(len);
-        const midArr = new Float32Array(len);
-        const highArr = new Float32Array(len);
-        let lp = 0;
-        let prevS = 0;
-        let maxL = 0.01, maxM = 0.01, maxH = 0.01;
-        const lpAlpha = 0.045;
+        const lowArr = new Float32Array(len), midArr = new Float32Array(len), highArr = new Float32Array(len);
+        let lp = 0, prevS = 0, maxL = 0.01, maxM = 0.01, maxH = 0.01;
         for (let i = 0; i < len; i++) {
-          let sumL = 0, sumM = 0, sumH = 0;
-          const start = i * step;
-          const end = Math.min(ch0.length, start + step);
+          let sumL = 0, sumM = 0, sumH = 0, cnt = 0;
+          const start = i * step, end = Math.min(ch0.length, start + step);
           const stride = Math.max(1, Math.floor((end - start) / 160));
-          let cnt = 0;
           for (let j = start; j < end; j += stride) {
             const s = (ch0[j] + ch1[j]) * 0.5;
-            lp += (s - lp) * lpAlpha;
+            lp += (s - lp) * 0.045;
             const hi = s - prevS;
             const mid = s - lp - hi * 0.35;
             prevS = s;
-            sumL += lp * lp;
-            sumM += mid * mid;
-            sumH += hi * hi;
-            cnt++;
+            sumL += lp * lp; sumM += mid * mid; sumH += hi * hi; cnt++;
           }
           const inv = 1 / Math.max(1, cnt);
-          const l = Math.sqrt(sumL * inv);
-          const m = Math.sqrt(sumM * inv);
-          const h = Math.sqrt(sumH * inv);
+          const l = Math.sqrt(sumL * inv), m = Math.sqrt(sumM * inv), h = Math.sqrt(sumH * inv);
           lowArr[i] = l; midArr[i] = m; highArr[i] = h;
-          if (l > maxL) maxL = l;
-          if (m > maxM) maxM = m;
-          if (h > maxH) maxH = h;
+          if (l > maxL) maxL = l; if (m > maxM) maxM = m; if (h > maxH) maxH = h;
         }
-        // Normalize per-track so quiet piano ballads and loud rock tracks both pulse cleanly 0..1!
-        const nL = 1 / Math.max(0.02, maxL * 0.82);
-        const nM = 1 / Math.max(0.02, maxM * 0.82);
-        const nH = 1 / Math.max(0.02, maxH * 0.82);
+        const nL = 1 / Math.max(0.02, maxL * 0.82), nM = 1 / Math.max(0.02, maxM * 0.82), nH = 1 / Math.max(0.02, maxH * 0.82);
         for (let i = 0; i < len; i++) {
           lowArr[i] = Math.min(1, lowArr[i] * nL);
           midArr[i] = Math.min(1, midArr[i] * nM);
@@ -3609,66 +2057,38 @@
     function sampleEqLevels(bars) {
       const levels = new Float32Array(bars);
       const half = bars / 2;
-
       if (!isPlaying) {
-        for (let i = 0; i < bars; i++) {
-          const envShape = Math.sin(((i + 0.5) / bars) * Math.PI);
-          levels[i] = 0.03 + 0.05 * envShape;
-        }
+        for (let i = 0; i < bars; i++) levels[i] = 0.03 + 0.05 * Math.sin(((i + 0.5) / bars) * Math.PI);
         return levels;
       }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
 
-      // Keep AudioContext awake while playing
-      if (audioCtx && audioCtx.state === 'suspended') {
-        audioCtx.resume().catch(() => {});
-      }
-
-      // 1. Live High-Res Web Audio FFT (2048-pt) with Per-Track Dynamic AGC & Transient Boost
       if (analyser && freqBins && audioCtx && audioCtx.state === 'running') {
         analyser.getByteFrequencyData(freqBins);
         let maxByte = 0;
-        for (let b = 1; b < 320; b++) {
-          if (freqBins[b] > maxByte) maxByte = freqBins[b];
-        }
+        for (let b = 1; b < 320; b++) if (freqBins[b] > maxByte) maxByte = freqBins[b];
         if (maxByte > 4) {
-          silentFftFrames = 0;
           const nyq = (audioCtx.sampleRate || 48000) / 2;
           const binCount = freqBins.length;
-          const minHz = 48;
-          const maxHz = Math.min(12500, nyq * 0.88);
+          const minHz = 48, maxHz = Math.min(12500, nyq * 0.88);
           const raw = new Float32Array(bars);
-          let frameMax = 0;
-          let frameMin = 1;
+          let frameMax = 0, frameMin = 1;
           for (let i = 0; i < bars; i++) {
-            const distFromCenter = Math.abs((i + 0.5) - half) / half; // 0=center(bass/vocal), 1=edges(sparkle)
-            const hzLo = minHz * Math.pow(maxHz / minHz, Math.max(0, distFromCenter - 0.025));
-            const hzHi = minHz * Math.pow(maxHz / minHz, Math.min(1, distFromCenter + 0.025));
+            const d = Math.abs((i + 0.5) - half) / half;
+            const hzLo = minHz * Math.pow(maxHz / minHz, Math.max(0, d - 0.025));
+            const hzHi = minHz * Math.pow(maxHz / minHz, Math.min(1, d + 0.025));
             const bLo = Math.max(1, Math.min(binCount - 2, Math.floor((hzLo / nyq) * binCount)));
             const bHi = Math.max(bLo, Math.min(binCount - 1, Math.ceil((hzHi / nyq) * binCount)));
             let acc = 0, peakB = 0, n = 0;
-            for (let b = bLo; b <= bHi; b++) {
-              const val = freqBins[b] / 255;
-              acc += val;
-              if (val > peakB) peakB = val;
-              n++;
-            }
-            // Slight stereo organic asymmetry on right side
-            const v = (acc / Math.max(1, n)) * 0.55 + peakB * 0.45;
-            const freqComp = 0.85 + 0.48 * distFromCenter;
-            const val = v * freqComp;
+            for (let b = bLo; b <= bHi; b++) { const v = freqBins[b] / 255; acc += v; if (v > peakB) peakB = v; n++; }
+            const val = ((acc / Math.max(1, n)) * 0.55 + peakB * 0.45) * (0.85 + 0.48 * d);
             raw[i] = val;
             if (val > frameMax) frameMax = val;
             if (val < frameMin) frameMin = val;
           }
-          // Adaptive AGC: tracks current song's real loudness so quiet ballads & loud rock both breathe 0..100%!
-          eqAgcPeak = frameMax > eqAgcPeak
-            ? eqAgcPeak * 0.82 + frameMax * 0.18
-            : Math.max(0.24, eqAgcPeak * 0.992 + frameMax * 0.008);
-          eqAgcFloor = frameMin < eqAgcFloor
-            ? eqAgcFloor * 0.88 + frameMin * 0.12
-            : Math.min(eqAgcPeak * 0.45, eqAgcFloor * 0.985 + frameMin * 0.015);
+          eqAgcPeak = frameMax > eqAgcPeak ? eqAgcPeak * 0.82 + frameMax * 0.18 : Math.max(0.24, eqAgcPeak * 0.992 + frameMax * 0.008);
+          eqAgcFloor = frameMin < eqAgcFloor ? eqAgcFloor * 0.88 + frameMin * 0.12 : Math.min(eqAgcPeak * 0.45, eqAgcFloor * 0.985 + frameMin * 0.015);
           const span = Math.max(0.18, eqAgcPeak - eqAgcFloor);
-
           for (let i = 0; i < bars; i++) {
             const norm = Math.max(0, Math.min(1, (raw[i] - eqAgcFloor * 0.85) / span));
             const prev = (prevBins && i < prevBins.length) ? prevBins[i] : norm;
@@ -3677,93 +2097,57 @@
             levels[i] = Math.min(1, Math.pow(norm, 1.25) + attack);
           }
           return levels;
-        } else {
-          silentFftFrames++;
         }
       }
 
-      // 2. Universal Real Decoded Multi-Band Audio Envelope (100% synced to audio.currentTime — zero fake sine waves!)
       const tr = currentIdx >= 0 && manifest ? manifest.tracks[currentIdx] : null;
       const envRec = tr ? audioEnvelopeCache.get(trackKey(tr)) : null;
       if (envRec && isFinite(audio.currentTime)) {
         const idx = Math.min(envRec.low.length - 1, Math.max(0, Math.floor(audio.currentTime * envRec.fps)));
-        const lo = envRec.low[idx] || 0;
-        const mi = envRec.mid[idx] || 0;
-        const hi = envRec.high[idx] || 0;
-        const prevIdx = Math.max(0, idx - 1);
-        const kickPunch = Math.max(0, lo - (envRec.low[prevIdx] || 0)) * 1.4;
+        const lo = envRec.low[idx] || 0, mi = envRec.mid[idx] || 0, hi = envRec.high[idx] || 0;
+        const kickPunch = Math.max(0, lo - (envRec.low[Math.max(0, idx - 1)] || 0)) * 1.4;
         for (let i = 0; i < bars; i++) {
-          const d = Math.abs((i + 0.5) - half) / half; // 0=center -> 1=edge
-          // Blend bass at center, mid in mid-ring, high sparkle at edges
-          let bandVal;
-          if (d < 0.35) {
-            const t = d / 0.35;
-            bandVal = lo * (1 - t) + mi * t + kickPunch * (1 - t);
-          } else {
-            const t = (d - 0.35) / 0.65;
-            bandVal = mi * (1 - t) + hi * t;
-          }
+          const d = Math.abs((i + 0.5) - half) / half;
+          const bandVal = d < 0.35
+            ? lo * (1 - d / 0.35) + mi * (d / 0.35) + kickPunch * (1 - d / 0.35)
+            : mi * (1 - (d - 0.35) / 0.65) + hi * ((d - 0.35) / 0.65);
           const detail = 0.78 + 0.22 * Math.sin(audio.currentTime * 11.0 + i * 1.37);
           levels[i] = Math.max(0, Math.min(1, Math.pow(bandVal, 1.15) * detail));
         }
         return levels;
       }
 
-      // 3. True silence while waiting for stream/decoding (never draw fake out-of-sync sine waves!)
-      for (let i = 0; i < bars; i++) {
-        levels[i] = 0.03;
-      }
+      levels.fill(0.03);
       return levels;
     }
 
     function renderEqOn(ctx, w, h, bars, glow) {
       ctx.clearRect(0, 0, w, h);
       const grad = ctx.createLinearGradient(0, 0, w, 0);
-      grad.addColorStop(0.0, '#8ACCE8');
-      grad.addColorStop(0.35, '#9FA8E2');
-      grad.addColorStop(0.7, '#FFA590');
-      grad.addColorStop(1.0, '#FFD479');
-
+      grad.addColorStop(0.0, '#8ACCE8'); grad.addColorStop(0.35, '#9FA8E2'); grad.addColorStop(0.7, '#FFA590'); grad.addColorStop(1.0, '#FFD479');
       const raw = sampleEqLevels(bars);
-      if (!ctx.__smooth || ctx.__smooth.length !== bars) {
-        ctx.__smooth = new Float32Array(bars);
-      }
-      const sm = ctx.__smooth;
-      const step = w / bars;
+      if (!ctx.__smooth || ctx.__smooth.length !== bars) ctx.__smooth = new Float32Array(bars);
+      const sm = ctx.__smooth, step = w / bars;
       ctx.save();
-      if (glow && isPlaying) {
-        ctx.shadowColor = 'rgba(138, 204, 232, 0.6)';
-        ctx.shadowBlur = 14;
-      }
+      if (glow && isPlaying) { ctx.shadowColor = 'rgba(138, 204, 232, 0.6)'; ctx.shadowBlur = 14; }
       for (let i = 0; i < bars; i++) {
-        // Fast attack, smooth decay for crisp musical punch
-        const prev = sm[i] || 0;
-        const target = raw[i];
+        const prev = sm[i] || 0, target = raw[i];
         const val = target > prev ? prev + (target - prev) * 0.68 : prev * 0.84 + target * 0.16;
         sm[i] = val;
-
-        const minH = isPlaying ? 4 : 3;
-        const bh = Math.max(minH, val * (h - 10));
+        const bh = Math.max(isPlaying ? 4 : 3, val * (h - 10));
         ctx.fillStyle = grad;
         ctx.globalAlpha = isPlaying ? (0.45 + 0.55 * Math.min(1, val * 1.3)) : 0.32;
-        const rx = i * step + 2;
-        const ry = h - bh - 3;
-        const rw = Math.max(3, step - 5);
-        if (typeof ctx.roundRect === 'function') {
-          ctx.beginPath();
-          ctx.roundRect(rx, ry, rw, bh, 4);
-          ctx.fill();
-        } else {
-          ctx.fillRect(rx, ry, rw, bh);
-        }
+        const rx = i * step + 2, ry = h - bh - 3, rw = Math.max(3, step - 5);
+        if (typeof ctx.roundRect === 'function') { ctx.beginPath(); ctx.roundRect(rx, ry, rw, bh, 4); ctx.fill(); }
+        else ctx.fillRect(rx, ry, rw, bh);
       }
       ctx.restore();
     }
+
     function drawWave(nowMs) {
       requestAnimationFrame(drawWave);
       const dtSec = lastRafMs ? Math.min(0.1, Math.max(0.001, (nowMs - lastRafMs) / 1000)) : (1 / 60);
       lastRafMs = nowMs || performance.now();
-      phase += isPlaying ? 0.085 : 0.02;
       renderEqOn(eqCtx, eqCanvas.width, eqCanvas.height, 36, false);
       if (theaterOpen) {
         renderEqOn(thEqCtx, thEqCanvas.width, thEqCanvas.height, 64, true);
@@ -3772,8 +2156,11 @@
     }
     requestAnimationFrame(drawWave);
 
-    applyDeckLanguage(deckLang, false);
-    // Auto-unlock if passcode was remembered on this device
+    applyTheaterLyricsMode(theaterLyricsMode, false);
+    updateAutoScrollBtn();
+    updatePipButtons();
+    updateNetBadge();
+
     (async () => {
       const savedPass = localStorage.getItem(LS_PASS);
       if (savedPass) {

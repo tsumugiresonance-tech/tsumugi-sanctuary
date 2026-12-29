@@ -1,4 +1,4 @@
-const CACHE_NAME = 'tsumugi-deck-shell-v19';
+const CACHE_NAME = 'tsumugi-deck-shell-v20';
 const SHELL_ASSETS = [
   './',
   './manifest.webmanifest',
@@ -49,7 +49,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Handle top-level page navigations safely (never return a redirected response!)
+  // Handle top-level page navigations safely
   if (event.request.mode === 'navigate') {
     event.respondWith(
       fetch('./', { cache: 'no-cache' })
@@ -61,11 +61,6 @@ self.addEventListener('fetch', (event) => {
         })
         .catch(() => caches.match('./'))
     );
-    return;
-  }
-
-  // Bypass SW completely for live clock calibration probes (?clk=...)
-  if (url.searchParams.has('clk')) {
     return;
   }
 
