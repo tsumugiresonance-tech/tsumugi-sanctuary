@@ -1770,6 +1770,7 @@
     let wakeLockSentinel = null;
     let houseSyncOn = false;
     let houseSyncTimer = null;
+    let radioAlignInFlight = false;
     let serverClockOffsetMs = 0;
     let audioUnlocked = false;
     // Tiny valid silent WAV to unlock HTML5 Audio synchronously inside user gesture on Silk/Safari
@@ -2559,24 +2560,50 @@
       if (!isPlaying) releaseWakeLock();
     }
 
-    async function alignToHouseSync(forcePlay = false) {
+    async function alignToHouseSync(forcePlay = false, isPeriodicCheck = false) {
       if (!houseSyncOn || !manifest || !manifest.tracks.length) return;
+      if (radioAlignInFlight) return;
       const target = computeHouseSyncTarget();
       if (!target) return;
-      if (currentIdx !== target.idx || !audio.src || audio.src === SILENT_WAV) {
-        await playIndex(target.idx, true);
-      } else {
-        const diff = Math.abs((audio.currentTime || 0) - target.offset);
-        if (diff > 0.9 && isFinite(audio.duration) && audio.duration > 1) {
-          audio.currentTime = Math.min(target.offset, Math.max(0, audio.duration - 0.5));
-          syncMediaPosition();
+
+      const hasAudio = Boolean(audio.src && audio.src !== SILENT_WAV);
+      const curTime = audio.currentTime || 0;
+      const curDur = (isFinite(audio.duration) && audio.duration > 1) ? audio.duration : 0;
+
+      // During gentle periodic checks while playing normally, NEVER cut off track boundaries or cause jitter!
+      if (isPeriodicCheck && hasAudio && !audio.paused && curDur > 0) {
+        const nearEnd = (curDur - curTime) < 20;
+        const nearStart = curTime < 15;
+        if (nearEnd || nearStart) return;
+        if (currentIdx !== target.idx) {
+          // Only jump tracks if we are genuinely way behind/ahead (e.g. after device sleep > 20s into another track)
+          const nextExpected = (currentIdx + 1) % manifest.tracks.length;
+          if (target.idx === nextExpected && target.offset < 20) return;
+          const prevExpected = (currentIdx - 1 + manifest.tracks.length) % manifest.tracks.length;
+          if (target.idx === prevExpected && (parseDurationSec(manifest.tracks[prevExpected]) - target.offset) < 20) return;
         }
-        if (forcePlay && audio.paused) {
-          audio.playbackRate = 1.0;
-          await audio.play().catch(() => {
-            showToast(t('tapPlayStart'));
-          });
+      }
+
+      radioAlignInFlight = true;
+      try {
+        if (currentIdx !== target.idx || !hasAudio) {
+          await playIndex(target.idx, true);
+        } else {
+          const diff = Math.abs(curTime - target.offset);
+          const threshold = isPeriodicCheck ? 3.5 : 1.2;
+          if (diff > threshold && curDur > 1) {
+            audio.currentTime = Math.min(target.offset, Math.max(0, curDur - 0.5));
+            syncMediaPosition();
+          }
+          if (forcePlay && audio.paused) {
+            audio.playbackRate = 1.0;
+            await audio.play().catch(() => {
+              showToast(t('tapPlayStart'));
+            });
+          }
         }
+      } finally {
+        radioAlignInFlight = false;
       }
       syncTheaterInfo();
     }
@@ -2602,11 +2629,12 @@
         showToast(tr
           ? t('radioOnToast', tr.num, tr.title, fmtTime(target.offset))
           : t('radioOnFallback'));
-        await alignToHouseSync(true);
+        await alignToHouseSync(true, false);
         houseSyncTimer = setInterval(() => {
-          if (houseSyncOn && isPlaying) alignToHouseSync(false);
-        }, 5000);
+          if (houseSyncOn && isPlaying && !radioAlignInFlight) alignToHouseSync(false, true);
+        }, 15000);
       } else {
+        radioAlignInFlight = false;
         syncTheaterInfo();
         showToast(t('radioOffToast'));
       }
@@ -2984,24 +3012,23 @@
         buildAudioEnvelope(blob, trackKey(tr));
 
         if (useLiveSyncOffset && houseSyncOn) {
-          const seekToLive = () => {
-            if (!houseSyncOn || currentIdx !== idx) return;
+          let initialSeekApplied = false;
+          const seekToLiveOnce = () => {
+            if (initialSeekApplied || !houseSyncOn || currentIdx !== idx) return;
             const fresh = computeHouseSyncTarget();
             if (!fresh || fresh.idx !== idx) return;
             if (isFinite(audio.duration) && audio.duration > 1) {
-              const targetSec = Math.min(fresh.offset, Math.max(0, audio.duration - 0.5));
-              if (Math.abs((audio.currentTime || 0) - targetSec) > 0.6) {
+              initialSeekApplied = true;
+              const targetSec = Math.min(fresh.offset, Math.max(0, audio.duration - 1.0));
+              if (Math.abs((audio.currentTime || 0) - targetSec) > 0.8) {
                 try { audio.currentTime = targetSec; } catch {}
               }
             }
           };
-          // Apply immediately if ready, plus on loadedmetadata/canplay/playing and a 450ms settle check
-          seekToLive();
-          audio.addEventListener('loadedmetadata', seekToLive, { once: true });
-          audio.addEventListener('canplay', seekToLive, { once: true });
-          audio.addEventListener('playing', seekToLive, { once: true });
-          setTimeout(seekToLive, 450);
-          setTimeout(seekToLive, 1200);
+          seekToLiveOnce();
+          audio.addEventListener('loadedmetadata', seekToLiveOnce, { once: true });
+          audio.addEventListener('canplay', seekToLiveOnce, { once: true });
+          audio.addEventListener('playing', seekToLiveOnce, { once: true });
         }
 
         requestWakeLock();
@@ -3238,7 +3265,14 @@
     audio.addEventListener('ratechange', syncMediaPosition);
     audio.addEventListener('ended', () => {
       if (houseSyncOn) {
-        alignToHouseSync(true);
+        const target = computeHouseSyncTarget();
+        const nextIdx = (currentIdx + 1) % manifest.tracks.length;
+        // Never rewind back into the last 2 seconds of the song that just finished; glide cleanly into the next track!
+        if (target && target.idx !== currentIdx && target.idx !== nextIdx) {
+          alignToHouseSync(true, false);
+        } else {
+          playIndex(nextIdx, false);
+        }
       } else if (repeatMode === 'one') {
         audio.currentTime = 0;
         audio.play();
