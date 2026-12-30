@@ -1,4 +1,4 @@
-const CACHE_NAME = 'tsumugi-deck-shell-v21';
+const CACHE_NAME = 'tsumugi-deck-shell-v22';
 const SHELL_ASSETS = [
   './',
   './manifest.webmanifest',
